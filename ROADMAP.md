@@ -320,7 +320,7 @@ At the owner's request after review, the UI moved from the original editorial "m
   - Captions, thumbnail and playlist follow the upload. Everything the Studio shows about a video is what YouTube reported.
 - **Release (steps 10–11):** a separate approval by an administrator who confirms having watched the private video. The article must be published first. Public or unlisted, now or at a set time. All checks run again as the approver when the job runs. A takedown acts at once.
 - **Readers** see a film only when YouTube confirmed it as public **and** its release was approved here. A video made public elsewhere is flagged and not shown. Plays from `youtube-nocookie.com`, and only after the reader presses play.
-- **Tests:** TESTCOUNTS
+- **Tests:** 251 unit/component, 156 integration, 114 end-to-end.
 
 ### Not verified, and why
 
@@ -332,7 +332,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 1. Create a Google Cloud project and enable "YouTube Data API v3".
 2. Configure the OAuth consent screen. In "Testing" status Google ends the connection after 7 days; publish the app to keep it.
 3. Create a "Web application" OAuth client with the redirect address `https://<site>/api/youtube/oauth/callback`.
-4. Set `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET` and `YOUTUBE_OAUTH_REDIRECT_URI` on the web server and the worker, then connect at `/admin/youtube`.
+4. Set `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET` and `YOUTUBE_OAUTH_REDIRECT_URI` on the web server and the worker, and `NEXT_PUBLIC_SITE_URL` to the public address (it goes into every description). Then connect at `/admin/youtube`.
 
 ### Not done (planned)
 

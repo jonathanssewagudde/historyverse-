@@ -104,6 +104,11 @@ export async function uploadPlan(db: PrismaClient, renderId: string) {
       "This kind of article has no public page yet, so the description does not link to it.",
     );
   }
+  if (articleUrl && ["localhost", "127.0.0.1"].includes(new URL(articleUrl).hostname)) {
+    warnings.push(
+      "The article link in the description points to this computer. Set NEXT_PUBLIC_SITE_URL to the site's public address before uploading.",
+    );
+  }
   const chapters = buildChapters(
     (render.script?.scenes ?? []).map((s) => ({
       label: BEAT_LABELS[s.beat as Beat] ?? "Part",

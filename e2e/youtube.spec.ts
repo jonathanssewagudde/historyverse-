@@ -316,6 +316,8 @@ test("connect, upload privately, approve the release, take it down, disconnect",
   await expect(
     youtube.getByRole("textbox", { name: "Opening paragraph of the description" }),
   ).toHaveValue("How Ytland grew on the shore of a great lake.");
+  // The tests run without a public address, which would end up in the description.
+  await expect(youtube).toContainText("Set NEXT_PUBLIC_SITE_URL to the site's public address");
   await youtube.getByText("The full description, as proposed").click();
   const preview = youtube.locator("pre");
   await expect(preview).toContainText("00:00 Introduction\n00:25 Background\n00:50 Conclusion");
