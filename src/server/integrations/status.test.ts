@@ -73,9 +73,10 @@ describe("resolveIntegrationStates", () => {
       "wikidata",
       "wikimedia-commons",
       "wikipedia",
+      "youtube",
     ]);
     for (const s of states.filter((x) => x.implemented))
-      expect(s.milestone).toBeLessThanOrEqual(11);
+      expect(s.milestone).toBeLessThanOrEqual(12);
   });
 
   it("needs both a secret and a database for authentication", () => {

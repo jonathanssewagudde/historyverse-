@@ -3,6 +3,7 @@ import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import { migrateTestDatabase, truncateAll, withTestClient } from "../tests/support/database";
+import { startFakeYouTube } from "../tests/support/fake-youtube";
 import { testEnv, TEST_DATABASE_URL } from "../tests/support/test-env";
 
 const MWANGA_KEY = "media/e2/e2e-king-mwanga-ii-buganda.jpg";
@@ -13,6 +14,8 @@ const MUTESA_KEY = "media/e2/e2e-restricted-licence.jpg";
  * imported Wikidata/Commons records, and the real Buganda article file loaded as a draft.
  */
 export default async function globalSetup() {
+  // A local stand-in for Google OAuth and YouTube (never the real services), for youtube.spec.ts.
+  const youtube = await startFakeYouTube(Number(new URL(testEnv.YOUTUBE_TEST_ORIGIN).port));
   migrateTestDatabase();
   await truncateAll();
   const env = { ...process.env, ...testEnv, DATABASE_URL: TEST_DATABASE_URL };
@@ -84,4 +87,6 @@ export default async function globalSetup() {
     env,
     stdio: "pipe",
   });
+  // Playwright calls this when the run ends.
+  return () => youtube.close();
 }

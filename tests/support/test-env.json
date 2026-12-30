@@ -7,5 +7,9 @@
   "QUEUE_PREFIX": "historyverse-test",
   "AI_PROVIDER": "none",
   "IMAGE_PROVIDER": "none",
-  "TTS_PROVIDER": "none"
+  "TTS_PROVIDER": "none",
+  "YOUTUBE_OAUTH_CLIENT_ID": "test-client-id.apps.invalid",
+  "YOUTUBE_OAUTH_CLIENT_SECRET": "test-client-secret",
+  "YOUTUBE_OAUTH_REDIRECT_URI": "http://127.0.0.1:3100/api/youtube/oauth/callback",
+  "YOUTUBE_TEST_ORIGIN": "http://127.0.0.1:3190"
 }

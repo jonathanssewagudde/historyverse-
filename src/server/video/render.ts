@@ -602,6 +602,7 @@ export function createRenderHandler(
             storageKey: key,
             bytes: BigInt(body.byteLength),
             durationSeconds: new Prisma.Decimal(seconds.toFixed(2)),
+            manifest: manifest as unknown as Prisma.InputJsonObject,
             finishedAt: new Date(),
           },
         }),

@@ -30,7 +30,8 @@
     "media:fetch": "tsx --conditions=react-server scripts/fetch-media.ts",
     "search:reindex": "tsx --conditions=react-server scripts/reindex-search.ts",
     "worker": "tsx --conditions=react-server scripts/worker.ts",
-    "project:create": "tsx --conditions=react-server scripts/create-project.ts"
+    "project:create": "tsx --conditions=react-server scripts/create-project.ts",
+    "job:run": "tsx --conditions=react-server scripts/run-job.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

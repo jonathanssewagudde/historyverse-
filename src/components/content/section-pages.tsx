@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen } from "lucide-react";
+import { ArrowUpRight, BookOpen, Film } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,9 +6,13 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { ArticlePage } from "@/components/content/article-page";
+import { DocumentaryEmbed } from "@/components/content/documentary-embed";
 import { EmptyState } from "@/components/home/empty-state";
 import { sectionTemplates, type PublicSection } from "@/lib/content/paths";
 import { getPublishedArticle, getPublishedArticles } from "@/server/content/public";
+import { getDb } from "@/server/db/client";
+import { getYouTubeStatus } from "@/server/youtube/channel";
+import { publishedVideoForArticle } from "@/server/youtube/videos";
 
 export const sectionCopy: Record<
   PublicSection,
@@ -141,7 +145,42 @@ async function SectionArticleContent({
   const { slug } = await params;
   const article = await loadArticle(section, slug);
   if (!article) notFound();
-  return <ArticlePage article={article} />;
+  return (
+    <ArticlePage
+      article={article}
+      video={
+        <Suspense fallback={null}>
+          <ArticleVideo articleId={article.id} />
+        </Suspense>
+      }
+    />
+  );
+}
+
+/**
+ * The article's documentary, if one was released through an approval here and YouTube confirmed
+ * it. Read on every request, so a release or a takedown shows at once.
+ */
+async function ArticleVideo({ articleId }: { articleId: string }) {
+  await connection();
+  const video = await publishedVideoForArticle(getDb(), articleId);
+  if (!video) {
+    return (
+      <EmptyState icon={Film} title="No documentary yet">
+        A documentary for this article will appear here once it has been produced, reviewed and
+        published.
+      </EmptyState>
+    );
+  }
+  const status = getYouTubeStatus();
+  return (
+    <DocumentaryEmbed
+      videoId={video.videoId}
+      title={video.title}
+      disclosed={video.syntheticMediaDisclosed}
+      playable={!(status.ok && status.testServer)}
+    />
+  );
 }
 
 async function loadArticle(section: PublicSection, slug: string) {

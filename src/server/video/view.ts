@@ -3,35 +3,11 @@ import "server-only";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { mediaPublishBlocker } from "@/server/content/publish";
 import { getServerEnv } from "@/server/env";
+import type { Manifest } from "@/lib/video/manifest";
 import { runTool } from "./ffmpeg";
 import { FORMATS, renderPlan } from "./render";
 
-export interface Manifest {
-  documentary: string;
-  script: { version: number; approvedBy: string | null; approvedAt: string | null };
-  render: { id: string; format: string; width: number; height: number; seconds: number };
-  containsAiReconstruction: boolean;
-  images: {
-    title: string;
-    kind: string;
-    source: string;
-    sourceUrl: string | null;
-    license: string;
-    attribution: string;
-    scenes: number[];
-  }[];
-  narration: {
-    scene: number;
-    source: string;
-    provider: string | null;
-    voice: string | null;
-    voiceLicense: string | null;
-  }[];
-  syntheticVoice: boolean;
-  music: { title: string; license: string; attribution: string | null } | null;
-  sources: { title: string; url: string | null; scenes: number[] }[];
-  generatedAt: string;
-}
+export type { Manifest };
 
 let ffmpegStatus: { at: number; value: { ok: boolean; detail: string } } | null = null;
 

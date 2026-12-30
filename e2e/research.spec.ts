@@ -116,8 +116,9 @@ test("an administrator starts a project; research waits honestly for a worker", 
   const research = page.getByRole("region", { name: "1. Research" });
   await expect(research).toContainText("queued");
   await expect(page.getByRole("status").filter({ hasText: "No worker is running" })).toBeVisible();
-  // Steps after drafting are labelled with their milestone.
-  await expect(page.getByRole("list", { name: "Pipeline" })).toContainText("Review · M12");
+  // Every step of the pipeline is built now.
+  await expect(page.getByRole("list", { name: "Pipeline" })).toContainText("11. Publication");
+  await expect(page.getByRole("list", { name: "Pipeline" })).not.toContainText("· M1");
   await research.getByRole("button", { name: "Cancel" }).click();
   await expect(research).toContainText("cancelled");
 });

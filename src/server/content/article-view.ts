@@ -86,7 +86,6 @@ export interface ArticleView {
   places: { name: string; href: string | null }[];
   gallery: MediaView[];
   references: ReferenceView[];
-  documentaries: { title: string; youtubeVideoId: string }[];
   related: { title: string; href: string; summary: string | null }[];
 }
 
@@ -122,7 +121,6 @@ export async function buildArticleView(
       },
       entities: { orderBy: { position: "asc" }, include: { entity: true } },
       media: { orderBy: { position: "asc" }, include: { media: { include: { license: true } } } },
-      documentaries: { where: { status: "PUBLISHED" }, include: { youtubeVideos: true } },
     },
   });
   if (!article) return null;
@@ -257,11 +255,6 @@ export async function buildArticleView(
       .filter(({ media }) => media.id !== heroEntry?.media.id)
       .map(({ media, caption }) => toMedia(media, caption)),
     references,
-    documentaries: article.documentaries.flatMap((d) =>
-      d.youtubeVideos
-        .filter((v) => v.videoId && v.privacy === "PUBLIC")
-        .map((v) => ({ title: d.title, youtubeVideoId: v.videoId! })),
-    ),
     related: linked.flatMap((l) => {
       const href = articlePath(l.template, l.slug);
       return href ? [{ title: l.title, href, summary: l.summary }] : [];

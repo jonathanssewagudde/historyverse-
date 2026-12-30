@@ -153,21 +153,82 @@ export interface ArchiveSourceProvider {
 }
 
 // ------------------------------------------------------------------------ video publishing
-export interface VideoUploadRequest {
-  filePath: string;
+/** Metadata sent with an upload. Uploads always start private; release is a separate approval. */
+export interface VideoUploadMetadata {
   title: string;
   description: string;
   tags: string[];
-  /** Uploads always start private; public release requires a separate approved action. */
+  categoryId: string;
+  language: string;
   privacyStatus: "private";
   containsSyntheticMedia: boolean;
-  publishAt?: string;
 }
 
+export interface OAuthTokens {
+  accessToken: string;
+  /** Only returned on the first consent (access_type=offline). */
+  refreshToken: string | null;
+  expiresAt: Date;
+  scopes: string[];
+}
+
+export type VideoPrivacy = "private" | "unlisted" | "public";
+
+/** What YouTube reports about a video. Every field comes from the API, never assumed. */
+export interface PublishedVideoState {
+  id: string;
+  channelId: string;
+  privacyStatus: VideoPrivacy;
+  publishAt: string | null;
+  uploadStatus: string;
+  processingStatus: string | null;
+  containsSyntheticMedia: boolean | null;
+  failureReason: string | null;
+  rejectionReason: string | null;
+}
+
+export type UploadProgress =
+  | { done: false; uploadedBytes: number }
+  | { done: true; video: { id: string; privacyStatus: VideoPrivacy } };
+
 export interface VideoPublishingProvider {
-  readonly id: string;
-  upload(
-    request: VideoUploadRequest,
-    onProgress?: (fraction: number) => void,
-  ): Promise<{ videoId: string }>;
+  readonly id: "youtube";
+  readonly scopes: readonly string[];
+  authorizationUrl(state: string): string;
+  exchangeCode(code: string): Promise<OAuthTokens>;
+  refresh(refreshToken: string): Promise<OAuthTokens>;
+  revoke(token: string): Promise<void>;
+  myChannel(accessToken: string): Promise<{ id: string; title: string }>;
+  startUpload(
+    accessToken: string,
+    metadata: VideoUploadMetadata,
+    size: number,
+    mimeType: string,
+  ): Promise<{ sessionUri: string }>;
+  /** How far an interrupted upload got, or the finished video. Null if the session expired. */
+  uploadStatus(
+    accessToken: string,
+    sessionUri: string,
+    size: number,
+  ): Promise<UploadProgress | null>;
+  uploadChunk(
+    accessToken: string,
+    sessionUri: string,
+    chunk: Uint8Array,
+    offset: number,
+    size: number,
+  ): Promise<UploadProgress>;
+  getVideo(accessToken: string, videoId: string): Promise<PublishedVideoState | null>;
+  setPrivacy(
+    accessToken: string,
+    videoId: string,
+    change: { privacyStatus: VideoPrivacy; publishAt: string | null },
+  ): Promise<PublishedVideoState>;
+  setThumbnail(accessToken: string, videoId: string, jpeg: Uint8Array): Promise<void>;
+  insertCaptions(
+    accessToken: string,
+    videoId: string,
+    track: { language: string; name: string; body: Uint8Array },
+  ): Promise<"inserted" | "exists">;
+  addToPlaylist(accessToken: string, playlistId: string, videoId: string): Promise<void>;
 }

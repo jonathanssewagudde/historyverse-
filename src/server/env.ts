@@ -123,6 +123,21 @@ export const serverEnvSchema = {
   YOUTUBE_OAUTH_CLIENT_ID: optionalString,
   YOUTUBE_OAUTH_CLIENT_SECRET: optionalString,
   YOUTUBE_OAUTH_REDIRECT_URI: optionalUrl,
+  /** YouTube video category for uploads ("27" is Education in YouTube's category list). */
+  YOUTUBE_CATEGORY_ID: z.string().regex(/^\d+$/, "a numeric category id").default("27"),
+  /** Optional playlist (PL…) that uploads are added to. */
+  YOUTUBE_PLAYLIST_ID: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{10,64}$/, "a YouTube playlist id")
+    .optional(),
+  /**
+   * Tests only: send all Google OAuth and YouTube calls to a local test server instead of Google.
+   * Only loopback addresses are accepted, so tokens can never be sent to another host.
+   */
+  YOUTUBE_TEST_ORIGIN: z
+    .url()
+    .regex(/^http:\/\/(127\.0\.0\.1|localhost):\d+$/, "must be http://127.0.0.1:<port>")
+    .optional(),
 
   // Maps
   MAP_STYLE_URL: optionalUrl,

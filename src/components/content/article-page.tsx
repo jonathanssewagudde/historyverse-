@@ -1,6 +1,7 @@
 import { CalendarClock, Clock, Film, MapPin, ScrollText, Users } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { CorrectionForm } from "@/components/content/correction-form";
 import { ReaderTools } from "@/components/content/reader-tools";
@@ -121,9 +122,12 @@ function Reference({ r, showNote }: { r: ReferenceView; showNote: boolean }) {
 export function ArticlePage({
   article,
   preview = false,
+  video,
 }: {
   article: ArticleView;
   preview?: boolean;
+  /** The released documentary (or the note that there is none yet). */
+  video?: ReactNode;
 }) {
   const [intro, ...rest] = article.sections;
   const body = rest.filter((s) => s.kind !== "FURTHER_READING");
@@ -219,23 +223,7 @@ export function ArticlePage({
             <h2 id="documentary-title" className="mb-4 text-3xl font-extrabold">
               Watch the HISTORYVERSE Documentary
             </h2>
-            {article.documentaries.length > 0 ? (
-              article.documentaries.map((d) => (
-                <div
-                  key={d.youtubeVideoId}
-                  className="aspect-video overflow-hidden rounded-3xl border"
-                >
-                  <iframe
-                    className="size-full"
-                    src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(d.youtubeVideoId)}`}
-                    title={d.title}
-                    loading="lazy"
-                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              ))
-            ) : (
+            {video ?? (
               <EmptyState icon={Film} title="No documentary yet">
                 A documentary for this article will appear here once it has been produced, reviewed
                 and published.

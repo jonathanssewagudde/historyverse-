@@ -20,6 +20,8 @@ import { getDb } from "@/server/db/client";
 import { getDocumentaryView, getSpeechStatus } from "@/server/documentary/view";
 import { VideoPanel } from "@/components/admin/video-panel";
 import { getFfmpegStatus, getVideoPanel } from "@/server/video/view";
+import { YouTubePanel } from "@/components/admin/youtube-panel";
+import { getYouTubePanel } from "@/server/youtube/view";
 
 export const metadata: Metadata = { title: "Documentary" };
 
@@ -53,7 +55,11 @@ async function Documentary({ params }: { params: Promise<{ id: string }> }) {
         orderBy: { createdAt: "desc" },
       })
     : null;
-  const [videoPanel, ffmpeg] = await Promise.all([getVideoPanel(db, id), getFfmpegStatus()]);
+  const [videoPanel, ffmpeg, youtubePanel] = await Promise.all([
+    getVideoPanel(db, id),
+    getFfmpegStatus(),
+    getYouTubePanel(db, id),
+  ]);
   const draft = script?.status === "DRAFT";
   const approved = script?.status === "APPROVED";
 
@@ -194,6 +200,13 @@ async function Documentary({ params }: { params: Promise<{ id: string }> }) {
 
       {approved && (
         <VideoPanel documentaryId={doc.id} title={doc.title} panel={videoPanel} ffmpeg={ffmpeg} />
+      )}
+      {(approved || youtubePanel.videos.length > 0) && (
+        <YouTubePanel
+          panel={youtubePanel}
+          canUpload={hasPermission(auth.user.role, "youtube:upload")}
+          canPublish={hasPermission(auth.user.role, "youtube:publish")}
+        />
       )}
 
       {script && (
