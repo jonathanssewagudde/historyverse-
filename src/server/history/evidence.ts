@@ -12,7 +12,8 @@ import { formatDateRow, formatDateRowRange, fromDateRow } from "./date-row";
  * appears only when an editor has verified the claim that states it, and the claim cites a source.
  * Nothing is inferred: a missing date, link or place is left out, never filled in.
  *
- * Living people are left out unless they hold a verified public office. Anyone without a recorded
+ * Living people are left out unless they hold a verified public office, meaning one an editor has
+ * assigned to a state ("ambassador" on its own is not enough). Anyone without a recorded
  * death counts as possibly living, unless born more than 110 years ago.
  */
 
@@ -33,15 +34,21 @@ export interface Evidence {
   locator: string | null;
 }
 
-/** Wikidata locators are statement ids, useful to editors and noise to readers. */
-const toEvidence = (
+/** One line per source. Wikidata locators are statement ids, useful to editors only. */
+function toEvidence(
   citations: { locator: string | null; source: { title: string; url: string | null } }[],
-): Evidence[] =>
-  citations.map((c) => ({
-    title: c.source.title,
-    url: c.source.url,
-    locator: c.locator && !/^[Qq]\d+\$/.test(c.locator) ? c.locator : null,
-  }));
+): Evidence[] {
+  const list = new Map<string, Evidence>();
+  for (const c of citations) {
+    const locator = c.locator && !/^[Qq]\d+\$/.test(c.locator) ? c.locator : null;
+    list.set(`${c.source.title}|${c.source.url}|${locator}`, {
+      title: c.source.title,
+      url: c.source.url,
+      locator,
+    });
+  }
+  return [...list.values()];
+}
 
 const certaintyLabel: Record<string, string | null> = {
   DOCUMENTED: null,
@@ -181,9 +188,21 @@ export async function getTimeline(
       include: {
         startDate: true,
         endDate: true,
-        office: { select: { name: true } },
+        office: { select: { name: true, jurisdictionId: true } },
         claim: { include: evidenceInclude },
-        person: { include: { entity: { select: { name: true, articlesPrimary: entityArticle } } } },
+        person: {
+          select: {
+            isLiving: true,
+            entity: {
+              select: {
+                name: true,
+                startDate: { select: { year: true } },
+                endDate: true,
+                articlesPrimary: entityArticle,
+              },
+            },
+          },
+        },
       },
       take: 2000,
     }),
@@ -274,6 +293,7 @@ export async function getTimeline(
   }
 
   for (const t of terms) {
+    if (!t.office.jurisdictionId && mayBeLiving(t.person)) continue;
     const start = t.startDate ?? t.endDate!;
     const from = yearSpan(fromDateRow(start));
     const to = t.endDate ? yearSpan(fromDateRow(t.endDate)) : from;
@@ -557,7 +577,7 @@ export async function getFamilyTree(db: PrismaClient, slug: string): Promise<Fam
       take: 10_000,
     }),
   ]);
-  const holders = new Set(terms.map((t) => t.personId));
+  const holders = new Set(terms.filter((t) => t.office.jurisdictionId).map((t) => t.personId));
   const rulers = terms.filter((t) => t.office.jurisdictionId === realm.id);
   const neighbours = new Map<string, string[]>();
   for (const k of kin) {

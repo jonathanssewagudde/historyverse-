@@ -207,6 +207,10 @@ function layoutGroup(
     const fromX = p.x + NODE.width / 2;
     const fromY = p.y + NODE.height;
     const toX = c.x + NODE.width / 2;
+    if (Math.abs(fromX - toX) <= 4) {
+      lines.push({ type: "PARENT_OF", tentative: l.tentative, d: `M${toX} ${fromY}V${c.y}` });
+      continue;
+    }
     const bend = c.y - NODE.gapY / 2;
     lines.push({
       type: "PARENT_OF",

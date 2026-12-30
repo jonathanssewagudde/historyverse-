@@ -205,7 +205,11 @@ export function HistoryMap({
           el.dataset.kind = p.kind;
           el.textContent = p.name;
           el.addEventListener("click", () => showRef.current(p.id));
-          const marker = new gl.Marker({ element: el, anchor: "bottom" })
+          const marker = new gl.Marker({
+            element: el,
+            // States below their point and places above it, so a capital does not hide its state.
+            anchor: p.kind === "state" ? "top" : "bottom",
+          })
             .setLngLat([p.lon, p.lat])
             .addTo(m);
           markerStore.set(p.id, marker);
@@ -324,8 +328,8 @@ export function HistoryMap({
         </fieldset>
       </div>
 
-      <div className="space-y-4">
-        <div role="status" className={detail ? "rounded-3xl border bg-card p-5" : ""}>
+      <div>
+        <div role="status" className={detail ? "mb-4 rounded-3xl border bg-card p-5" : ""}>
           {detail && <Detail item={detail} />}
         </div>
         <section aria-labelledby={`${id}-list`} className="rounded-3xl border bg-card p-5">

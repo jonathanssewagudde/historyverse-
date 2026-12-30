@@ -46,7 +46,7 @@ export function FamilyTreeChart({ tree }: { tree: FamilyTree }) {
                     <span className="line-clamp-2 text-sm leading-tight font-bold">{m.name}</span>
                     {office && (
                       <span className="truncate text-xs">
-                        {office.when ? `ruled ${office.when}` : office.name}
+                        {office.when ? `in office ${office.when}` : office.name}
                       </span>
                     )}
                     {m.life && <span className="truncate text-xs opacity-80">{m.life}</span>}

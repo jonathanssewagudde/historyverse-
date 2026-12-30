@@ -20,7 +20,8 @@ export function packLanes(items: Span[], pxPerYear: number, labelPx: number): Ma
   const lanes = new Map<string, number>();
   for (const item of items) {
     const left = item.from * pxPerYear;
-    const right = Math.max((item.to + 1) * pxPerYear, left + labelPx);
+    // The label follows its bar.
+    const right = Math.max((item.to + 1) * pxPerYear, left + 10) + labelPx;
     let lane = ends.findIndex((end) => end <= left);
     if (lane === -1) lane = ends.push(0) - 1;
     ends[lane] = right + 8;

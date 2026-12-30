@@ -16,8 +16,8 @@ The milestone list in `src/config/milestones.ts` mirrors this file.
 | 9   | Image and AI Reconstruction Studio         | ✅ Complete                  |
 | 10  | Documentary Scripts and Narration          | ✅ Complete                  |
 | 11  | Documentary Video Production Studio        | ✅ Complete                  |
-| 12  | YouTube Integration                        | 🔍 Complete, awaiting review |
-| 13  | Maps, Timelines and Family Trees           | Planned                      |
+| 12  | YouTube Integration                        | ✅ Complete                  |
+| 13  | Maps, Timelines and Family Trees           | 🔍 Complete, awaiting review |
 | 14  | AI Assistant and Global Features           | Planned                      |
 | 15  | Testing, Optimization and Launch Readiness | Planned                      |
 
@@ -311,7 +311,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 - Animated maps and timelines on screen (Milestone 13); title, description, chapters and tags for YouTube, and the upload (Milestone 12).
 
-## Milestone 12: YouTube Integration 🔍 (in review)
+## Milestone 12: YouTube Integration ✅
 
 - **Connecting the channel** (`/admin/youtube`): a Super Administrator signs in at Google and allows two scopes (`youtube.upload`, `youtube.force-ssl`). The answer is accepted only from the same person in the same browser. Tokens are stored encrypted and never logged. Disconnecting revokes them at Google.
 - **Private upload (pipeline step 9):** an administrator sends a finished render. Uploads are resumable and always private. YouTube makes a video public when no privacy is given, so the client refuses to send anything else.
@@ -338,9 +338,30 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 - View counts and other analytics (Milestone 15). Editing the title or description after the upload is done in YouTube Studio.
 
-## Milestone 13: next steps
+## Milestone 13: Maps, Timelines and Family Trees 🔍 (in review)
 
-Interactive historical map (MapLibre), world timeline, kingdom timelines and family trees, from the dated claims and places already in the database.
+- **One rule:** a date, reign, family link, position or border is public only after an editor verified the claim that states it, and the claim cites a source. Nothing is inferred. Gaps stay gaps.
+- **Living people** are left out unless they hold a verified office that an editor assigned to a state. Anyone without a recorded death counts as possibly living unless born over 110 years ago. The Buganda import contains a child born in 2011, which is why this is strict.
+- **Timeline** (`/timeline`): drawn and listed, by era and kind, for everything or one state. Several verified dates for the same thing are shown side by side as "sources disagree".
+- **Map** (`/map`): positions, dated states and events, a year slider. State markers are described as one representative point, not an extent. Present-day borders are labelled as orientation only.
+- **Borders:** only from a named, dated, licensed GeoJSON file, approved by an editor. Drawn dashed and called approximate unless surveyed.
+- **Family trees** (`/family-trees`): office holders and their relatives, with every link in words and its source.
+- **Timeline Manager** (`/admin/timelines`): to check, add and verify all of it.
+- **Tests:** TESTCOUNTS
+
+### Not verified, and why
+
+- **Nothing is on the public pages of the development site yet.** All imported facts are unverified, and checking them is the owner's or an editor's decision. The pages were looked at with the real Buganda import in a throwaway copy of the database.
+- **No historical borders are loaded.** No dataset for Buganda with a clear source and licence was found or searched for in depth; the owner may name one.
+- Verifying a Wikidata claim means checking it against Wikidata's own reference or a better source. Wikidata gives 1420–1966 for Buganda, for example, although the kingdom was restored in 1993.
+
+### Not done (planned)
+
+- Animated maps and timelines inside documentaries (they wait for the Remotion decision); semantic place search; "Today in History" (Milestone 14).
+
+## Milestone 14: next steps
+
+Ask History (an assistant that answers only from verified, cited content), Today in History, bookmarks and collections, more languages and notifications.
 
 ## Continuation notes (for the next coding session)
 

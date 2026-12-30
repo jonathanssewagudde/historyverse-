@@ -2,6 +2,24 @@
 
 All notable changes to HISTORYVERSE are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.13.0] - 2026-12-30: Milestone 13, Maps, Timelines and Family Trees
+
+### Added
+
+- Timeline (`/timeline`): events, reigns, states and lives on a zoomable drawing and in a list by century. Filter by era or kind; `?about=<slug>` shows one state's timeline
+- Historical map (`/map`) with MapLibre: places, states and events, a year slider and era buttons, and licensed historical extents. Works without any map service, on bundled Natural Earth outlines (public domain); `MAP_STYLE_URL` can add a richer base map
+- Rulers and family trees (`/family-trees`): the verified holders of each office and their families. People with no verified link stay in separate groups, tentative links are dashed, and every link is also written out in words with its source
+- Timeline Manager (`/admin/timelines`): dates, reigns, family links, places and borders to check. Researchers add sourced facts; editors verify them, with a certainty
+- Border files: GeoJSON areas with a named dataset, attribution, period and a licence that allows publication, approved by an editor before they are drawn
+- Dates can be typed as the source gives them ("c. 1500", "18 October 1884", "14th century", "500 BCE"); anything unreadable is refused, never guessed
+- Published articles link to their subject's timeline, map position and family tree
+
+### Changed
+
+- One rule for all three pages: a fact is public only when an editor has verified the claim that states it and the claim cites a source
+- People who may be living are left out unless they hold a verified office assigned to a state; the tree says how many are not shown
+- Imported reigns and family links now point to the claim that states them. Run the import again to link records imported earlier
+
 ## [0.12.0] - 2026-12-30: Milestone 12, YouTube Integration
 
 ### Added

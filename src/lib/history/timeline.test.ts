@@ -9,7 +9,7 @@ describe("timeline geometry", () => {
         { id: "a", from: 1800, to: 1810 },
         { id: "b", from: 1805, to: 1806 },
         { id: "c", from: 1811, to: 1811 },
-        { id: "d", from: 1900, to: 1950 },
+        { id: "d", from: 1870, to: 1950 },
       ],
       2,
       100,

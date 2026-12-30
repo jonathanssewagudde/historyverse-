@@ -83,15 +83,16 @@ export const milestones: Milestone[] = [
   {
     number: 12,
     title: "YouTube Integration",
-    status: "in_review",
+    status: "complete",
     summary:
       "OAuth, private uploads, metadata, approved release, scheduling, article-video linking.",
   },
   {
     number: 13,
     title: "Maps, Timelines, Family Trees",
-    status: "planned",
-    summary: "MapLibre map, period selector, global timeline, royal genealogies.",
+    status: "in_review",
+    summary:
+      "MapLibre map with period selector, global timeline, royal genealogies, Timeline Manager.",
   },
   {
     number: 14,
