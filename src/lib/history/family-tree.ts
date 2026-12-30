@@ -45,7 +45,7 @@ export interface TreeLayout {
   contradictions: TreeLink[];
 }
 
-export const NODE = { width: 184, height: 84, gapX: 28, gapY: 68 } as const;
+export const NODE = { width: 276, height: 100, gapX: 28, gapY: 60 } as const;
 
 function withoutCycles(ids: string[], parents: TreeLink[]) {
   const kept: TreeLink[] = [];
