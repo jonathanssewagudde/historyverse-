@@ -25,6 +25,7 @@ describe("navigation", () => {
       "/admin/scripts",
       "/admin/settings",
       "/admin/thumbnails",
+      "/admin/timelines",
       "/admin/users",
       "/admin/video-editor",
       "/admin/voiceovers",
@@ -32,16 +33,19 @@ describe("navigation", () => {
       "/countries",
       "/documentaries",
       "/explore",
+      "/family-trees",
       "/kingdoms",
+      "/map",
       "/people",
       "/profile",
       "/search",
       "/sign-in",
       "/sign-up",
+      "/timeline",
     ]);
     expect(isRouteAvailable("/")).toBe(true);
     expect(isRouteAvailable("/countries")).toBe(true);
-    expect(isRouteAvailable("/timeline")).toBe(false);
+    expect(isRouteAvailable("/ask-history")).toBe(false);
     expect(isRouteAvailable("/search?q=uganda")).toBe(true);
     expect(isRouteAvailable("/#search")).toBe(true);
   });

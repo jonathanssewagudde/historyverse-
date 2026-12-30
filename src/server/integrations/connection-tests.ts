@@ -1,6 +1,7 @@
 import "server-only";
 
 import { access } from "node:fs/promises";
+import path from "node:path";
 
 import { getServerEnv } from "@/server/env";
 import { checkDatabase } from "@/server/db/health";
@@ -114,6 +115,21 @@ const TESTS: Record<string, () => Promise<string>> = {
       ? " (local test server, not YouTube)"
       : "";
     return `Channel “${mine.title}” answered${target}.`;
+  },
+  async "map-tiles"() {
+    const { MAP_STYLE_URL } = getServerEnv().env;
+    if (!MAP_STYLE_URL) {
+      const files = ["countries.json", "lakes.json", "vendor/maplibre-gl-worker.mjs"];
+      for (const file of files) await access(path.join(process.cwd(), "public/map", file));
+      return "Using the bundled Natural Earth outlines (no service needed).";
+    }
+    const res = await fetch(MAP_STYLE_URL, { signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) throw new Error(`The map style answered ${res.status}.`);
+    const style = (await res.json()) as { version?: number; layers?: unknown[] };
+    if (style.version !== 8 || !Array.isArray(style.layers)) {
+      throw new Error("MAP_STYLE_URL is not a MapLibre style (version 8).");
+    }
+    return `Map style loaded (${style.layers.length} layers).`;
   },
   async redis() {
     const counts = await pingQueue();

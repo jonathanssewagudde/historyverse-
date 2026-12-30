@@ -100,8 +100,7 @@ export function EraTimeline() {
       </div>
       <p className="mx-3 mt-2 mb-2 border-t pt-4 text-xs text-muted-foreground sm:mx-4">
         These era boundaries are approximate teaching conventions that come largely from European
-        historiography. Their meaning varies by region. The full interactive timeline arrives in
-        Milestone 13.
+        historiography. Their meaning varies by region.
       </p>
     </div>
   );

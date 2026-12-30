@@ -25,6 +25,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "storage/**",
     "src/generated/**",
+    "public/map/vendor/**",
     "next-env.d.ts",
   ]),
 ]);
