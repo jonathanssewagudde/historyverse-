@@ -53,3 +53,6 @@ next-env.d.ts
 # generated Prisma client
 /src/generated
 docs-shots/
+
+# MapLibre worker, copied from node_modules before each build
+/public/map/vendor

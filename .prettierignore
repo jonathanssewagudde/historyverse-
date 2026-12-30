@@ -9,3 +9,5 @@ storage
 src/generated
 prisma/migrations
 tests/fixtures/research
+public/map/*.json
+public/map/vendor
