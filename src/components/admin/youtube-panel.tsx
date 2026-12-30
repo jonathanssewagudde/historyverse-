@@ -196,14 +196,23 @@ export function YouTubePanel({
                     />
                   </>
                 )}
-                {v.videoId && canPublish && ready && (v.privacy !== "PRIVATE" || v.publishAt) && (
-                  <YouTubeButton
-                    intent="make_private"
-                    videoId={v.id}
-                    label={v.publishAt ? "Cancel the schedule" : "Make private again"}
-                    variant="destructive"
-                  />
-                )}
+                {v.videoId &&
+                  canPublish &&
+                  ready &&
+                  (v.privacy !== "PRIVATE" || v.publishAt || v.schedule?.status === "APPROVED") && (
+                    <YouTubeButton
+                      intent="make_private"
+                      videoId={v.id}
+                      label={
+                        v.privacy !== "PRIVATE"
+                          ? "Make private again"
+                          : v.publishAt
+                            ? "Cancel the schedule"
+                            : "Withdraw the approval"
+                      }
+                      variant="destructive"
+                    />
+                  )}
               </div>
               {v.videoId &&
                 v.privacy === "PRIVATE" &&

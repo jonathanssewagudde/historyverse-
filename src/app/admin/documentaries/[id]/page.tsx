@@ -199,7 +199,13 @@ async function Documentary({ params }: { params: Promise<{ id: string }> }) {
       </section>
 
       {approved && (
-        <VideoPanel documentaryId={doc.id} title={doc.title} panel={videoPanel} ffmpeg={ffmpeg} />
+        <VideoPanel
+          documentaryId={doc.id}
+          title={doc.title}
+          panel={videoPanel}
+          ffmpeg={ffmpeg}
+          canRender={hasPermission(auth.user.role, "documentary:render")}
+        />
       )}
       {(approved || youtubePanel.videos.length > 0) && (
         <YouTubePanel

@@ -210,11 +210,11 @@ test.describe("AI Studio", () => {
     const integrations = page.getByRole("table");
     await expect(integrations.getByRole("row", { name: /PostgreSQL/ })).toContainText("Configured");
     await expect(integrations.getByRole("row", { name: /PostgreSQL/ })).toContainText("Yes");
-    await expect(integrations.getByRole("row", { name: /YouTube Data API/ })).toContainText(
+    await expect(integrations.getByRole("row", { name: /MapLibre tile style/ })).toContainText(
       "Not configured",
     );
-    await expect(integrations.getByRole("row", { name: /YouTube Data API/ })).toContainText(
-      "Milestone 12",
+    await expect(integrations.getByRole("row", { name: /MapLibre tile style/ })).toContainText(
+      "Milestone 13",
     );
 
     const activity = page.getByRole("region", { name: "Recent activity" });

@@ -150,12 +150,12 @@ async function seedDocumentary(tag: string) {
   return { ...ids, title: `Testland on film ${tag}` };
 }
 
-test("an editor reviews a render, queues another and makes a thumbnail", async ({
+test("an administrator reviews a render, queues another and makes a thumbnail", async ({
   page,
 }, testInfo) => {
   const tag = `${testInfo.workerIndex}${Date.now()}`;
   const doc = await seedDocumentary(tag);
-  await signUpAs(page, testInfo, "EDITOR", "Vera Video");
+  await signUpAs(page, testInfo, "ADMINISTRATOR", "Vera Video");
 
   await page.goto("/admin/video-editor");
   await expect(page.getByRole("heading", { level: 1, name: "Video Editor" })).toBeVisible();
@@ -253,6 +253,18 @@ test("an editor adds licensed music to the library", async ({ page }, testInfo) 
   expect((await res.body()).toString()).toBe("RIFF");
 });
 
+test("editors review renders and make thumbnails, but only administrators render", async ({
+  page,
+}, testInfo) => {
+  const doc = await seedDocumentary(`${testInfo.workerIndex}${Date.now()}`);
+  await signUpAs(page, testInfo, "EDITOR", "Eddie Editor");
+  await page.goto(`/admin/documentaries/${doc.doc}`);
+  const video = page.getByRole("region", { name: "Video", exact: true });
+  await expect(video).toContainText("Administrators start renders.");
+  await expect(video.getByRole("button", { name: "Render video" })).toHaveCount(0);
+  await expect(video.getByRole("button", { name: "Make thumbnail" })).toBeEnabled();
+});
+
 test("researchers cannot use the video tools", async ({ page }, testInfo) => {
   await signUpAs(page, testInfo, "RESEARCHER", "Remy Researcher");
   for (const route of ["/admin/video-editor", "/admin/thumbnails"]) {
@@ -271,7 +283,7 @@ for (const theme of ["dark", "light"] as const) {
     const doc = await seedDocumentary(tag);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
-    await signUpAs(page, testInfo, "EDITOR", "Axe Editor");
+    await signUpAs(page, testInfo, "ADMINISTRATOR", "Axe Admin");
     for (const route of [
       "/admin/video-editor",
       "/admin/thumbnails",

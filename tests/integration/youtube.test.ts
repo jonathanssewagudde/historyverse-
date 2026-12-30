@@ -14,6 +14,7 @@ import { getDb } from "@/server/db/client";
 import { parseServerEnv } from "@/server/env";
 import { getQueue } from "@/server/jobs/queue";
 import { runJob } from "@/server/jobs/runner";
+import { cancelJob, retryJob } from "@/server/jobs/service";
 import { createLocalStorage } from "@/server/storage/local";
 import {
   accessTokenFor,
@@ -861,6 +862,26 @@ describe("publishing", () => {
       orderBy: { createdAt: "desc" },
     });
     expect(audit.metadata).toMatchObject({ videoId, privacy: "public" });
+  });
+
+  it("an approval whose release keeps failing can be withdrawn, and approved again", async () => {
+    await makePrivate(db, provider(), admin, videoRowId, env);
+    const { scheduleId } = await publish();
+    const jobId = await jobOf("PUBLISH", videoRowId);
+    // People who cannot publish cannot stop or restart a release either.
+    await expect(cancelJob(db, editor, jobId)).rejects.toThrow(/cannot cancel this job/);
+    fake.failNext({ match: /videos\?part=status$/, method: "PUT", status: 503, times: 3 });
+    expect(await runJob(db, jobId, handlers())).toBe("retry");
+    expect(await runJob(db, jobId, handlers())).toBe("retry");
+    expect(await runJob(db, jobId, handlers())).toBe("failed");
+    await expect(retryJob(db, editor, jobId)).rejects.toThrow(/cannot retry this job/);
+    await expect(publish()).rejects.toThrow(/already approved. Cancel it first/);
+    await makePrivate(db, provider(), admin, videoRowId, env);
+    const cancelled = await db.publicationSchedule.findUniqueOrThrow({ where: { id: scheduleId } });
+    expect(cancelled.status).toBe("CANCELLED");
+    await publish();
+    expect(await runJob(db, await jobOf("PUBLISH", videoRowId), handlers())).toBe("succeeded");
+    expect(await publishedVideoForArticle(db, articleId)).toMatchObject({ videoId });
   });
 
   it("does not show a video on the site that was made public outside HISTORYVERSE", async () => {

@@ -34,6 +34,11 @@ const handlers = {
 };
 
 let db: PrismaClient;
+const admin = {
+  id: "video-admin",
+  email: "a@video.invalid",
+  role: "ADMINISTRATOR" as const,
+};
 const editor = { id: "video-editor", email: "e@video.invalid", role: "EDITOR" as const };
 const researcher = {
   id: "video-researcher",
@@ -95,7 +100,7 @@ const saved = async (key: string, name: string) => {
 };
 
 async function render(format: "LANDSCAPE_1080P" | "VERTICAL_1080P", musicId?: string) {
-  const { renderId } = await requestRender(db, editor, documentaryId, { format, musicId });
+  const { renderId } = await requestRender(db, admin, documentaryId, { format, musicId });
   const { jobId } = await db.videoRender.findUniqueOrThrow({ where: { id: renderId } });
   expect(await runJob(db, jobId!, handlers)).toBe("succeeded");
   return db.videoRender.findUniqueOrThrow({ where: { id: renderId } });
@@ -106,6 +111,7 @@ beforeAll(async () => {
   for (const license of licenses) await db.mediaLicense.create({ data: license });
   await db.user.createMany({
     data: [
+      { id: admin.id, name: "Video Admin", email: admin.email, role: "ADMINISTRATOR" },
       { id: editor.id, name: "Video Editor", email: editor.email, role: "EDITOR" },
       { id: researcher.id, name: "Video Researcher", email: researcher.email, role: "RESEARCHER" },
     ],
@@ -199,10 +205,10 @@ afterAll(async () => {
 });
 
 describe("render plan", () => {
-  it("only editors render", async () => {
+  it("only administrators render", async () => {
     await expect(
-      requestRender(db, researcher, documentaryId, { format: "LANDSCAPE_1080P" }),
-    ).rejects.toThrow(/Only editors/);
+      requestRender(db, editor, documentaryId, { format: "LANDSCAPE_1080P" }),
+    ).rejects.toThrow(/Only administrators/);
   });
 
   it("refuses an image that is no longer approved", async () => {
@@ -212,7 +218,7 @@ describe("render plan", () => {
       /Scene 2: “Test reconstruction \(flat grey\)” cannot be used/,
     );
     await expect(
-      requestRender(db, editor, documentaryId, { format: "LANDSCAPE_1080P" }),
+      requestRender(db, admin, documentaryId, { format: "LANDSCAPE_1080P" }),
     ).rejects.toThrow(/Cannot render yet/);
     await db.mediaAsset.update({ where: { id: reconId }, data: { reviewStatus: "APPROVED" } });
     expect((await renderPlan(db, documentaryId)).problems).toEqual([]);
@@ -373,7 +379,7 @@ describe("rendering with FFmpeg", () => {
   }, 180_000);
 
   it("refuses to run a render whose script was replaced", async () => {
-    const { renderId } = await requestRender(db, editor, documentaryId, {
+    const { renderId } = await requestRender(db, admin, documentaryId, {
       format: "LANDSCAPE_1080P",
     });
     const r = await db.videoRender.findUniqueOrThrow({ where: { id: renderId } });

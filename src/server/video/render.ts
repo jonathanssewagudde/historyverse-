@@ -92,8 +92,8 @@ export async function requestRender(
   documentaryId: string,
   options: { format: VideoFormat; musicId?: string | null; burnCaptions?: boolean },
 ) {
-  if (!hasPermission(actor.role, "documentary:edit"))
-    throw new RenderError("Only editors render documentaries.");
+  if (!hasPermission(actor.role, "documentary:render"))
+    throw new RenderError("Only administrators render documentaries.");
   if (!(options.format in FORMATS)) throw new RenderError("Choose a format.");
   const { doc, script, problems } = await renderPlan(db, documentaryId);
   if (problems.length > 0) throw new RenderError(`Cannot render yet: ${problems.join(" ")}`);

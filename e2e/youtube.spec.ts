@@ -255,7 +255,7 @@ test("only Super Administrators connect the channel; editors cannot open YouTube
   await expect(adminPage.getByRole("button", { name: /Connect with Google/ })).toHaveCount(0);
   // The callback refuses anyone else, whatever the address says.
   await adminPage.goto("/api/youtube/oauth/callback?code=x&state=y");
-  await expect(adminPage.getByRole("alert")).toHaveText(
+  await expect(adminPage.locator("#main").getByRole("alert")).toHaveText(
     "Only Super Administrators connect the YouTube channel.",
   );
   await adminPage.close();
@@ -280,13 +280,15 @@ test("connect, upload privately, approve the release, take it down, disconnect",
   // An answer that did not start here is ignored.
   await page.goto("/api/youtube/oauth/callback?code=forged&state=forged");
   await expect(page).toHaveURL(/\/admin\/youtube\?youtube=state$/);
-  await expect(page.getByRole("alert")).toContainText("did not start in this browser");
+  await expect(page.locator("#main").getByRole("alert")).toContainText(
+    "did not start in this browser",
+  );
 
   // "Cancel" on Google's screen connects nothing.
   await knobs({ denyConsent: true });
   await channel.getByRole("button", { name: "Connect with Google" }).click();
   await expect(page).toHaveURL(/youtube=denied$/);
-  await expect(page.getByRole("alert")).toContainText("access was not granted");
+  await expect(page.locator("#main").getByRole("alert")).toContainText("access was not granted");
   await knobs({ denyConsent: false });
 
   // Consent: the stand-in answers like Google after "Allow".
