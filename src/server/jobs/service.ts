@@ -1,7 +1,7 @@
 import "server-only";
 
 import { Prisma, type JobType, type PrismaClient } from "@/generated/prisma/client";
-import { hasPermission, type Role } from "@/lib/auth/roles";
+import { hasPermission, type Permission, type Role } from "@/lib/auth/roles";
 import { recordAudit } from "@/server/audit";
 import { getServerEnv } from "@/server/env";
 import { dequeueJob, enqueueJob } from "./queue";
@@ -160,9 +160,27 @@ export async function approveJobCost(
   return { queued };
 }
 
+/** Who may cancel or retry a job: the same people who may start it. */
+function permissionFor(type: JobType): Permission {
+  switch (type) {
+    case "NARRATION":
+      return "documentary:edit";
+    case "RENDER":
+      return "documentary:render";
+    case "YOUTUBE_UPLOAD":
+      return "youtube:upload";
+    case "PUBLISH":
+      return "youtube:publish";
+    default:
+      return "research:run";
+  }
+}
+
 export async function cancelJob(db: PrismaClient, actor: Actor, jobId: string) {
-  if (!hasPermission(actor.role, "research:run"))
-    throw new JobServiceError("You cannot cancel jobs.");
+  const job = await db.productionJob.findUnique({ where: { id: jobId }, select: { type: true } });
+  if (!job) throw new JobServiceError("This job is not active.");
+  if (!hasPermission(actor.role, permissionFor(job.type)))
+    throw new JobServiceError("You cannot cancel this job.");
   const updated = await db.productionJob.updateMany({
     where: { id: jobId, status: { in: [...ACTIVE] } },
     data: { status: "CANCELLED", finishedAt: new Date() },
@@ -174,9 +192,9 @@ export async function cancelJob(db: PrismaClient, actor: Actor, jobId: string) {
 
 /** Start a failed or cancelled job again. Billable jobs need their cost approved again. */
 export async function retryJob(db: PrismaClient, actor: Actor, jobId: string) {
-  if (!hasPermission(actor.role, "research:run"))
-    throw new JobServiceError("You cannot retry jobs.");
   const job = await db.productionJob.findUnique({ where: { id: jobId } });
+  if (job && !hasPermission(actor.role, permissionFor(job.type)))
+    throw new JobServiceError("You cannot retry this job.");
   if (!job || !["FAILED", "CANCELLED"].includes(job.status)) {
     throw new JobServiceError("Only failed or cancelled jobs can be retried.");
   }

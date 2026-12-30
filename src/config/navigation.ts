@@ -44,6 +44,8 @@ export const availableRoutes: ReadonlySet<string> = new Set([
   "/people",
   "/search",
   "/explore",
+  "/documentaries",
+  "/admin/youtube",
 ]);
 
 export function isRouteAvailable(href: string): boolean {

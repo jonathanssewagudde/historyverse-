@@ -170,13 +170,13 @@ async function Project({ params }: { params: Promise<{ id: string }> }) {
             <li
               key={name}
               className={
-                milestone <= 11
+                milestone <= 12
                   ? "rounded-full border border-primary px-3 py-1"
                   : "rounded-full border px-3 py-1 text-muted-foreground"
               }
             >
               {i + 1}. {name}
-              {milestone > 11 && ` · M${milestone}`}
+              {milestone > 12 && ` · M${milestone}`}
             </li>
           ))}
         </ol>
@@ -740,9 +740,61 @@ async function Project({ params }: { params: Promise<{ id: string }> }) {
         </p>
       </section>
 
-      <p className="px-1 text-sm text-muted-foreground">
-        Steps 10–11 (review and publication to YouTube) arrive in Milestone 12.
-      </p>
+      {/* Steps 10–11 ------------------------------------------------------------------------- */}
+      <section aria-labelledby="step-publish" className="space-y-3 rounded-3xl border bg-card p-6">
+        <h2 id="step-publish" className="text-2xl font-bold">
+          10–11. Review and publication
+        </h2>
+        <p className="text-sm">
+          Article:{" "}
+          {project.article ? (
+            <>
+              <Link
+                href={`/admin/articles/${project.article.id}` as Route}
+                className="font-semibold text-primary underline underline-offset-4"
+              >
+                {project.article.title}
+              </Link>{" "}
+              · {label(project.article.status)}
+            </>
+          ) : (
+            "none yet"
+          )}
+        </p>
+        {project.documentaries.length > 0 ? (
+          <ul className="space-y-2 text-sm">
+            {project.documentaries.map((d) => (
+              <li key={d.id} className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/admin/documentaries/${d.id}#youtube` as Route}
+                  className="font-semibold text-primary underline underline-offset-4"
+                >
+                  {d.title}
+                </Link>
+                {d.youtube.length === 0 ? (
+                  <span className="text-muted-foreground">not uploaded to YouTube</span>
+                ) : (
+                  d.youtube.map((v, i) => (
+                    <span key={i} className="rounded-full border px-2 py-0.5 font-mono text-xs">
+                      {!v.onYouTube
+                        ? "uploading"
+                        : v.scheduledFor
+                          ? "scheduled on YouTube"
+                          : `${v.privacy.toLowerCase()} on YouTube`}
+                    </span>
+                  ))
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">No documentary yet.</p>
+        )}
+        <p className="text-xs text-muted-foreground">
+          An editor publishes the article. An administrator uploads the video privately, watches it
+          on YouTube and approves its release; the video then appears on the article.
+        </p>
+      </section>
     </div>
   );
 }

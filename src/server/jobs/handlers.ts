@@ -13,6 +13,8 @@ import { createResearchHandler } from "@/server/research/research-job";
 import { createWikimediaSources } from "@/server/sources";
 import { createSourceHttpClient } from "@/server/sources/http";
 import { getStorage } from "@/server/storage";
+import { getYouTube } from "@/server/youtube/channel";
+import { createPublishHandler, createYouTubeUploadHandler } from "@/server/youtube/videos";
 import type { JobHandlers } from "./types";
 
 /** The handlers a worker runs, wired to the live (free) sources and the configured model. */
@@ -41,5 +43,7 @@ export function createJobHandlers(): JobHandlers {
     IMAGE_GENERATION: createImageGenerationHandler(() => getImageModel(), getStorage),
     NARRATION: createNarrationHandler(() => getSpeech(), getStorage),
     RENDER: createRenderHandler(getStorage),
+    YOUTUBE_UPLOAD: createYouTubeUploadHandler(() => getYouTube(), getStorage),
+    PUBLISH: createPublishHandler(() => getYouTube()),
   };
 }

@@ -107,6 +107,11 @@ export async function getProjectView(db: PrismaClient, id: string) {
             select: { status: true, format: true, durationSeconds: true },
           },
           thumbnails: { where: { isSelected: true }, select: { id: true } },
+          youtubeVideos: {
+            where: { uploadStatus: { not: "FAILED" } },
+            orderBy: { createdAt: "desc" },
+            select: { privacy: true, uploadStatus: true, publishAt: true, videoId: true },
+          },
         },
         orderBy: { createdAt: "desc" },
       },
@@ -190,6 +195,12 @@ export async function getProjectView(db: PrismaClient, id: string) {
           }
         : null,
       thumbnailChosen: d.thumbnails.length > 0,
+      youtube: d.youtubeVideos.map((v) => ({
+        onYouTube: v.videoId !== null,
+        privacy: v.privacy,
+        uploadStatus: v.uploadStatus,
+        scheduledFor: v.publishAt?.toISOString() ?? null,
+      })),
     })),
     reconstructions: project._count.reconstructions,
     candidates: project.mediaCandidates.map((c) => ({

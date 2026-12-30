@@ -76,15 +76,16 @@ export const milestones: Milestone[] = [
   {
     number: 11,
     title: "Documentary Video Production",
-    status: "in_review",
+    status: "complete",
     summary:
       "FFmpeg rendering (16:9 and 9:16), captions, music bed, labelled thumbnails, manifest, MP4 export.",
   },
   {
     number: 12,
     title: "YouTube Integration",
-    status: "planned",
-    summary: "OAuth, private uploads, metadata, scheduling, article-video linking.",
+    status: "in_review",
+    summary:
+      "OAuth, private uploads, metadata, approved release, scheduling, article-video linking.",
   },
   {
     number: 13,

@@ -1,4 +1,4 @@
-import { Film, Newspaper } from "lucide-react";
+import { Newspaper } from "lucide-react";
 
 import { ContinentGrid } from "@/components/home/continent-grid";
 import { EmptyState } from "@/components/home/empty-state";
@@ -6,6 +6,7 @@ import { EraTimeline } from "@/components/home/era-timeline";
 import { ExploreWorld } from "@/components/home/explore-world";
 import { FeaturedStories } from "@/components/home/featured-stories";
 import { Hero } from "@/components/home/hero";
+import { LatestDocumentaries } from "@/components/home/latest-documentaries";
 import { PopularSearches } from "@/components/home/popular-searches";
 import { Section } from "@/components/home/section";
 import { TechGrid } from "@/components/home/tech-grid";
@@ -152,11 +153,10 @@ export default function HomePage() {
         title="Latest Documentaries"
         action={{ title: "All documentaries", href: "/documentaries", milestone: 12 }}
       >
-        <EmptyState icon={Film} title="No documentaries published yet">
-          The first HISTORYVERSE documentary, on the Buganda Kingdom, is planned. Documentaries
-          appear here only after editorial review and approval, with their sources and image
-          licences credited.
-        </EmptyState>
+        <LatestDocumentaries
+          limit={3}
+          empty="The first HISTORYVERSE documentary, on the Buganda Kingdom, is planned. Documentaries appear here only after editorial review and approval, with their sources and image licences credited."
+        />
       </Section>
 
       <Section id="popular-searches" eyebrow="start here" emoji="🔎" title="Popular Searches">

@@ -210,11 +210,11 @@ test.describe("AI Studio", () => {
     const integrations = page.getByRole("table");
     await expect(integrations.getByRole("row", { name: /PostgreSQL/ })).toContainText("Configured");
     await expect(integrations.getByRole("row", { name: /PostgreSQL/ })).toContainText("Yes");
-    await expect(integrations.getByRole("row", { name: /YouTube Data API/ })).toContainText(
+    await expect(integrations.getByRole("row", { name: /MapLibre tile style/ })).toContainText(
       "Not configured",
     );
-    await expect(integrations.getByRole("row", { name: /YouTube Data API/ })).toContainText(
-      "Milestone 12",
+    await expect(integrations.getByRole("row", { name: /MapLibre tile style/ })).toContainText(
+      "Milestone 13",
     );
 
     const activity = page.getByRole("region", { name: "Recent activity" });
@@ -245,15 +245,15 @@ test.describe("AI Studio", () => {
     await setRole(email, "ADMINISTRATOR");
     await page.goto("/admin");
     const nav = page.getByRole("navigation", { name: "Studio" });
-    // Milestones 3–11 modules are links; later ones are labelled with their milestone.
-    await expect(nav.getByRole("link")).toHaveCount(23);
+    // Milestones 3–12 modules are links; later ones are labelled with their milestone.
+    await expect(nav.getByRole("link")).toHaveCount(24);
     await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute(
       "aria-current",
       "page",
     );
     await expect(nav.getByRole("link", { name: "Historical Media Library" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "YouTube Studio" })).toHaveCount(0);
-    await expect(nav.getByText("YouTube Studio")).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Timeline Manager" })).toHaveCount(0);
+    await expect(nav.getByText("Timeline Manager")).toBeVisible();
   });
 });
 

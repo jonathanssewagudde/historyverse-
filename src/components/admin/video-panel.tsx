@@ -17,11 +17,13 @@ export function VideoPanel({
   title,
   panel,
   ffmpeg,
+  canRender,
 }: {
   documentaryId: string;
   title: string;
   panel: Panel;
   ffmpeg: { ok: boolean; detail: string };
+  canRender: boolean;
 }) {
   const ready = panel.problems.length === 0 && ffmpeg.ok;
   const manifest = panel.manifest;
@@ -63,12 +65,16 @@ export function VideoPanel({
           narration.
         </p>
       )}
-      <RenderForm
-        documentaryId={documentaryId}
-        formats={panel.formats}
-        music={panel.music}
-        enabled={ready}
-      />
+      {canRender ? (
+        <RenderForm
+          documentaryId={documentaryId}
+          formats={panel.formats}
+          music={panel.music}
+          enabled={ready}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">Administrators start renders.</p>
+      )}
 
       <div className="space-y-3">
         <h3 className="text-lg font-bold">Renders</h3>

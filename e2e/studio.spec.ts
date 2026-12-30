@@ -170,7 +170,7 @@ test("a super administrator changes a role, tests an integration and reads the a
   await expect(
     page
       .getByRole("listitem")
-      .filter({ has: page.getByRole("heading", { name: /YouTube/ }) })
+      .filter({ has: page.getByRole("heading", { name: /MapLibre/ }) })
       .getByRole("button"),
   ).toHaveCount(0);
 

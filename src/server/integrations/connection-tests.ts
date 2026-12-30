@@ -13,6 +13,7 @@ import { getSpeech } from "@/server/ai/speech";
 import { pingQueue } from "@/server/jobs/queue";
 import { getStorage } from "@/server/storage";
 import { runTool } from "@/server/video/ffmpeg";
+import { accessTokenFor, getChannel, getYouTube } from "@/server/youtube/channel";
 
 export interface ConnectionTestResult {
   id: string;
@@ -95,6 +96,24 @@ const TESTS: Record<string, () => Promise<string>> = {
       throw new Error(`The video font is missing (${env.VIDEO_FONT_PATH}).`);
     });
     return `${version.replace(/ Copyright.*/, "")}; camera moves, text, captions and loudness available.`;
+  },
+  async youtube() {
+    const db = getDb();
+    const provider = getYouTube();
+    const channel = await getChannel(db);
+    if (!channel) {
+      throw new Error("The OAuth client is configured, but no channel is connected yet.");
+    }
+    // A real round trip: refresh the token if needed and ask YouTube whose channel this is.
+    const token = await accessTokenFor(db, provider, channel);
+    const mine = await provider.myChannel(token);
+    if (mine.id !== channel.channelId) {
+      throw new Error("YouTube reports a different channel than the one connected here.");
+    }
+    const target = getServerEnv().env.YOUTUBE_TEST_ORIGIN
+      ? " (local test server, not YouTube)"
+      : "";
+    return `Channel “${mine.title}” answered${target}.`;
   },
   async redis() {
     const counts = await pingQueue();

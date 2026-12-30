@@ -350,6 +350,8 @@ model VideoRender {
   storageKey      String?
   bytes           BigInt?
   durationSeconds Decimal?          @db.Decimal(9, 2)
+  /// Source and licence manifest of exactly this render (pictures, voices, music, sources).
+  manifest        Json?
   error           String?
   startedAt       DateTime?
   finishedAt      DateTime?
@@ -374,6 +376,8 @@ model Thumbnail {
   /// Thumbnail shows AI imagery and must carry the reconstruction label.
   usesSyntheticMedia Boolean @default(false)
   createdAt     DateTime    @default(now())
+
+  youtubeVideos YouTubeVideo[]
 
   @@index([documentaryId])
   @@map("thumbnails")
@@ -438,7 +442,23 @@ model YouTubeVideo {
   publishAt      DateTime?
   /// YouTube "altered or synthetic content" disclosure was set.
   syntheticMediaDisclosed Boolean @default(false)
+  /// BCP-47 language of the title, description and narration, e.g. "en".
+  language       String         @default("en")
+  /// Resumable upload session URI while an upload is in progress. It grants upload access, so it
+  /// is encrypted like the OAuth tokens and cleared when the upload completes.
+  uploadSessionEnc String?
+  /// The thumbnail to send (the documentary's chosen one when the upload was prepared).
+  thumbnailId    String?
+  thumbnail      Thumbnail?     @relation(fields: [thumbnailId], references: [id], onDelete: SetNull)
+  thumbnailSet   Boolean        @default(false)
+  captionsUploaded Boolean      @default(false)
+  /// YouTube's processingDetails.processingStatus as last read (processing, succeeded, failed…).
+  processingStatus String?
+  /// Quota units spent on this video, from Google's published per-call costs.
+  quotaUnits     Int            @default(0)
+  publishedAt    DateTime?
   error          String?
+  /// Set only when YouTube itself returned this video on the connected channel.
   verifiedAt     DateTime?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt

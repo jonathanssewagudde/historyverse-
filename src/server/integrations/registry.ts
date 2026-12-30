@@ -281,12 +281,21 @@ export const integrations: IntegrationDefinition[] = [
     purpose:
       "Private uploads, metadata, thumbnails, playlists and scheduling for the official channel.",
     milestone: 12,
-    capabilities: ["OAuth channel connection", "Private upload", "Scheduling", "Playlists"],
+    capabilities: [
+      "OAuth channel connection",
+      "Private resumable upload",
+      "Captions, thumbnail, chapters, credits",
+      "Altered-content disclosure",
+      "Approved release and scheduling",
+      "Playlist",
+    ],
     billable: false,
     envKeys: [
       "YOUTUBE_OAUTH_CLIENT_ID",
       "YOUTUBE_OAUTH_CLIENT_SECRET",
       "YOUTUBE_OAUTH_REDIRECT_URI",
+      "YOUTUBE_CATEGORY_ID",
+      "YOUTUBE_PLAYLIST_ID",
     ],
     secretEnvKeys: ["YOUTUBE_OAUTH_CLIENT_SECRET"],
     missing: (env) =>
@@ -297,6 +306,7 @@ export const integrations: IntegrationDefinition[] = [
         "YOUTUBE_OAUTH_REDIRECT_URI",
       ),
     fallback: "Local MP4 export and manual upload.",
+    implemented: true,
   },
   // ---------------------------------------------------------------- optional
   {
