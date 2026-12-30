@@ -144,13 +144,15 @@ export const integrations: IntegrationDefinition[] = [
     name: "MapLibre tile style",
     classification: "mandatory-platform",
     category: "maps",
-    purpose: "Base map style for the interactive historical map.",
+    purpose:
+      "Base map for the historical map. Bundled Natural Earth outlines (public domain) work without any service; MAP_STYLE_URL can point to a richer style.",
     milestone: 13,
-    capabilities: ["Vector base map"],
+    capabilities: ["Bundled outlines", "Optional vector style"],
     billable: false,
     envKeys: ["MAP_STYLE_URL"],
-    missing: (env) => need(env, "MAP_STYLE_URL"),
-    fallback: "Historical overlays render on a minimal bundled outline map.",
+    missing: () => [],
+    fallback: "The bundled outlines.",
+    implemented: true,
   },
   // ---------------------------------------------------------------- mandatory external
   {

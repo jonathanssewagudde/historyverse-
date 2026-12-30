@@ -214,6 +214,79 @@ export function formatHistoricalDate(date: HistoricalDate, opts: FormatOptions =
 }
 
 /**
+ * Read a date the way an editor types it, keeping exactly the precision given:
+ * "1884", "c. 1500", "18 October 1884", "Oct 1962", "1890s", "14th century", "500 BCE",
+ * "2nd millennium BCE", "1674?" (uncertain). Null when it cannot be read; never a guess.
+ */
+export function parseDateInput(input: string): HistoricalDate | null {
+  let s = input.trim().replace(/\s+/g, " ");
+  if (!s) return null;
+  let approximate = false;
+  let uncertain = false;
+  if (/\?$|\(uncertain\)$/i.test(s)) {
+    uncertain = true;
+    s = s.replace(/\s*(\?|\(uncertain\))$/i, "");
+  }
+  const circa = /^(c\.|ca\.|circa|c)\s*(?=\d)/i;
+  if (circa.test(s)) {
+    approximate = true;
+    s = s.replace(circa, "");
+  }
+  let bce = false;
+  if (/\s*(BCE|BC|B\.C\.|B\.C\.E\.)$/i.test(s)) {
+    bce = true;
+    s = s.replace(/\s*(BCE|BC|B\.C\.|B\.C\.E\.)$/i, "");
+  } else s = s.replace(/\s*(CE|AD)$/i, "").replace(/^AD\s*/i, "");
+  const sign = bce ? -1 : 1;
+  const build = (d: HistoricalDate) => {
+    try {
+      return createHistoricalDate({ ...d, approximate, uncertain });
+    } catch {
+      return null;
+    }
+  };
+  const monthOf = (name: string) => {
+    if (name.length < 3) return 0;
+    return MONTHS.findIndex((m) => m.toLowerCase().startsWith(name.toLowerCase())) + 1;
+  };
+
+  let m = /^(\d{1,2})(?:st|nd|rd|th) (century|millennium)$/i.exec(s);
+  if (m) {
+    const n = Number(m[1]);
+    const size = m[2]!.toLowerCase() === "century" ? 100 : 1000;
+    // Any year inside the period names it; its last year keeps the arithmetic simple.
+    return n === 0
+      ? null
+      : build({ year: sign * n * size, precision: size === 100 ? "century" : "millennium" });
+  }
+  m = /^(\d{1,5})0s$/.exec(s);
+  if (m) return build({ year: sign * Number(`${m[1]}0`), precision: "decade" });
+  m = /^(\d{1,6})$/.exec(s);
+  if (m) return build({ year: sign * Number(m[1]), precision: "year" });
+  m = /^([A-Za-z]+)\.? (\d{1,4})$/.exec(s);
+  if (m && monthOf(m[1]!))
+    return build({ year: sign * Number(m[2]), month: monthOf(m[1]!), precision: "month" });
+  m = /^(\d{1,2}) ([A-Za-z]+)\.? (\d{1,4})$/.exec(s);
+  if (m && monthOf(m[2]!))
+    return build({
+      year: sign * Number(m[3]),
+      month: monthOf(m[2]!),
+      day: Number(m[1]),
+      precision: "day",
+    });
+  return null;
+}
+
+/** First and last year (astronomical) a date can refer to, given its precision. */
+export function yearSpan(date: HistoricalDate): { from: number; to: number } {
+  const from = Math.floor(chronologicalSortKey(date) / 10_000);
+  const length = { millennium: 1000, century: 100, decade: 10 }[
+    date.precision as "millennium" | "century" | "decade"
+  ];
+  return { from, to: from + (length ?? 1) - 1 };
+}
+
+/**
  * Numeric key for chronological ordering (earliest first). Coarse dates sort at the start of their
  * period, so "19th century" sorts before "1850".
  */

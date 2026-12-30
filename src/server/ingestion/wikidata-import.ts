@@ -4,6 +4,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import {
   chronologicalSortKey,
   formatHistoricalDate,
+  formatHistoricalRange,
   type HistoricalDate,
 } from "@/lib/history/dates";
 import { recordAudit } from "@/server/audit";
@@ -103,6 +104,19 @@ function claimValueText(claim: ImportedClaim, labels: Map<string, string>): stri
     case "string":
       return claim.value.text;
   }
+}
+
+/** Reigns are checked with their dates, so the statement an editor verifies must include them. */
+function claimStatement(item: ImportedEntity, claim: ImportedClaim, labels: Map<string, string>) {
+  const term =
+    claim.property === "P39"
+      ? item.terms.find((t) => t.statementId && t.statementId === claim.statementId)
+      : undefined;
+  const dates =
+    term && (term.start || term.end)
+      ? ` (${formatHistoricalRange(term.start, term.end, { openEndLabel: "no end date given" })})`
+      : "";
+  return `${item.name}: ${claim.propertyLabel} is ${claimValueText(claim, labels)}${dates}.`;
 }
 
 /** Write one mapped entity. Runs in a transaction so a failure leaves nothing half-imported. */
@@ -304,7 +318,7 @@ async function syncClaims(
     await tx.historicalClaim.create({
       data: {
         entityId,
-        statement: `${item.name}: ${claim.propertyLabel} is ${claimValueText(claim, labels)}.`,
+        statement: claimStatement(item, claim, labels),
         type: "FACT",
         certainty: "PROBABLE",
         origin: "IMPORT",
@@ -377,6 +391,19 @@ async function linkEntities(
   );
   const counts = { relations: 0, kinships: 0, terms: 0 };
 
+  // Reigns and family links point to the claim that states them: once an editor verifies that
+  // claim, and only then, they appear on the public timeline and family trees.
+  const claimByStatement = new Map<string, string>();
+  for (const c of await db.historicalClaim.findMany({
+    where: { property: { in: ["P39", "P22", "P25", "P26", "P40"] }, origin: "IMPORT" },
+    select: { id: true, value: true },
+  })) {
+    const statementId = (c.value as { statementId?: string } | null)?.statementId;
+    if (statementId) claimByStatement.set(statementId, c.id);
+  }
+  const claimFor = (statementId: string | null) =>
+    (statementId && claimByStatement.get(statementId)) || null;
+
   const relate = async (fromId: string, toId: string, type: "LOCATED_IN" | "CAPITAL_OF") => {
     if (fromId === toId) return;
     const where = { fromId_toId_type: { fromId, toId, type } };
@@ -423,11 +450,15 @@ async function linkEntities(
       // Spouse links are symmetric: store one row regardless of which side Wikidata states it on.
       const [a, b] = kin.type === "SPOUSE_OF" && fromId > toId ? [toId, fromId] : [fromId, toId];
       const where = { fromId_toId_type: { fromId: a, toId: b, type: kin.type } };
-      if (!(await db.royalRelationship.findUnique({ where }))) {
+      const claimId = claimFor(kin.statementId);
+      const known = await db.royalRelationship.findUnique({ where });
+      if (!known) {
         await db.royalRelationship.create({
-          data: { fromId: a, toId: b, type: kin.type, certainty: "PROBABLE" },
+          data: { fromId: a, toId: b, type: kin.type, certainty: "PROBABLE", claimId },
         });
         counts.kinships += 1;
+      } else if (!known.claimId && claimId) {
+        await db.royalRelationship.update({ where, data: { claimId } });
       }
     }
 
@@ -447,12 +478,18 @@ async function linkEntities(
       const already = await db.leadershipTerm.findFirst({
         where: { personId: entityId, officeId: office.id },
       });
-      if (already) continue;
+      const claimId = claimFor(term.statementId);
+      if (already) {
+        if (!already.claimId && claimId)
+          await db.leadershipTerm.update({ where: { id: already.id }, data: { claimId } });
+        continue;
+      }
       await db.leadershipTerm.create({
         data: {
           personId: entityId,
           officeId: office.id,
           ordinal: term.ordinal,
+          claimId,
           certainty: "PROBABLE",
           startDateId: term.start
             ? (await db.historicalDate.create({ data: dateData(term.start) })).id

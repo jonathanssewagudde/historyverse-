@@ -46,6 +46,8 @@ model HistoricalDate {
   claims              HistoricalClaim[]
   mediaAssets         MediaAsset[]
   countriesIndependent Country[]
+  boundariesStarted   HistoricalBoundary[] @relation("BoundaryStartDate")
+  boundariesEnded     HistoricalBoundary[] @relation("BoundaryEndDate")
 
   @@index([sortKey])
   @@index([year])
@@ -134,6 +136,7 @@ model Entity {
   projects            ContentProject[]
   reconstructions     AIReconstruction[]
   collectionItems     CollectionItem[]
+  boundaries          HistoricalBoundary[]
 
   @@unique([kind, slug])
   @@index([kind, status])
@@ -418,6 +421,40 @@ model Location {
   @@index([type])
   @@index([latitude, longitude])
   @@map("locations")
+}
+
+/// The extent of a state at some time, from a named and licensed dataset. Never hand-drawn: the
+/// Studio only accepts a GeoJSON file with its source, and an editor approves it for the map.
+model HistoricalBoundary {
+  id           String            @id @default(cuid())
+  entityId     String
+  entity       Entity            @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  /// What this extent shows, e.g. "Extent around 1880".
+  label        String
+  /// GeoJSON MultiPolygon in WGS 84.
+  geometry     Json
+  startDateId  String?
+  startDate    HistoricalDate?   @relation("BoundaryStartDate", fields: [startDateId], references: [id], onDelete: SetNull)
+  endDateId    String?
+  endDate      HistoricalDate?   @relation("BoundaryEndDate", fields: [endDateId], references: [id], onDelete: SetNull)
+  sourceName   String
+  sourceUrl    String?
+  attribution  String
+  licenseId    String
+  license      MediaLicense      @relation(fields: [licenseId], references: [id], onDelete: Restrict)
+  /// Pre-modern borders were rarely lines. Drawn dashed and described as approximate.
+  approximate  Boolean           @default(true)
+  reviewStatus MediaReviewStatus @default(PENDING)
+  createdById  String?
+  createdBy    User?             @relation("BoundaryCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  reviewedById String?
+  reviewedBy   User?             @relation("BoundaryReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  createdAt    DateTime          @default(now())
+
+  @@index([entityId])
+  @@index([reviewStatus])
+  @@map("historical_boundaries")
 }
 
 // ----------------------------------------------------------------------------- people & power

@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/home/empty-state";
 import { sectionTemplates, type PublicSection } from "@/lib/content/paths";
 import { getPublishedArticle, getPublishedArticles } from "@/server/content/public";
 import { getDb } from "@/server/db/client";
+import { exploreLinks } from "@/server/history/evidence";
 import { getYouTubeStatus } from "@/server/youtube/channel";
 import { publishedVideoForArticle } from "@/server/youtube/videos";
 
@@ -148,12 +149,44 @@ async function SectionArticleContent({
   return (
     <ArticlePage
       article={article}
+      explore={
+        <Suspense fallback={null}>
+          <ArticleExplore articleId={article.id} />
+        </Suspense>
+      }
       video={
         <Suspense fallback={null}>
           <ArticleVideo articleId={article.id} />
         </Suspense>
       }
     />
+  );
+}
+
+/** Links to the subject's verified timeline, map position and family tree, where they exist. */
+async function ArticleExplore({ articleId }: { articleId: string }) {
+  await connection();
+  const links = await exploreLinks(getDb(), articleId);
+  const items = links
+    ? [
+        ["Timeline", links.timeline],
+        ["On the map", links.map],
+        ["Rulers and family tree", links.familyTree],
+      ].filter((l): l is [string, string] => Boolean(l[1]))
+    : [];
+  if (!links || items.length === 0) return null;
+  return (
+    <nav aria-label={`Explore ${links.name}`} className="mt-6 flex flex-wrap gap-2">
+      {items.map(([title, href]) => (
+        <Link
+          key={href}
+          href={href as Route}
+          className="rounded-full border bg-card px-4 py-2 text-sm font-semibold outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {title}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

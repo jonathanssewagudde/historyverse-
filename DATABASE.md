@@ -26,15 +26,15 @@ pnpm user:role <email> <ROLE>
 
 ## Schema by domain (60 models, 66 tables)
 
-| File                | Models                                                                                                                                                                                                                                                                  |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auth.prisma`       | User (with `UserRole`), Session, Account, Verification, RateLimit                                                                                                                                                                                                       |
-| `entities.prisma`   | HistoricalDate, Entity, EntityAlias, ExternalIdentifier, EntityRelation, Country, Territory, HistoricalState, Kingdom, Empire, Civilization, Dynasty, Location, HistoricalPerson, PoliticalOffice, LeadershipTerm, RoyalRelationship, HistoricalEvent, HistoricalPeriod |
-| `content.prisma`    | Article, ArticleSection, ArticleRevision, ArticleEntity, HistoricalClaim, Source, Citation, Category, Tag, Translation                                                                                                                                                  |
-| `media.prisma`      | MediaLicense, MediaAsset, EntityMedia, ArticleMedia, AIReconstruction                                                                                                                                                                                                   |
-| `production.prisma` | ContentProject, ProductionJob, Documentary, DocumentaryScript, DocumentaryScene, SceneAsset, SceneCitation, Voiceover, VideoAsset, VideoRender, Thumbnail, YouTubeChannel, YouTubeVideo, PublicationSchedule                                                            |
-| `engagement.prisma` | Bookmark, ReadingHistory, Collection, CollectionItem, CategoryFollow                                                                                                                                                                                                    |
-| `governance.prisma` | EditorialReview, CorrectionRequest, AuditLog                                                                                                                                                                                                                            |
+| File                | Models                                                                                                                                                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth.prisma`       | User (with `UserRole`), Session, Account, Verification, RateLimit                                                                                                                                                                                                                           |
+| `entities.prisma`   | HistoricalDate, Entity, EntityAlias, ExternalIdentifier, EntityRelation, Country, Territory, HistoricalState, Kingdom, Empire, Civilization, Dynasty, Location, HistoricalBoundary, HistoricalPerson, PoliticalOffice, LeadershipTerm, RoyalRelationship, HistoricalEvent, HistoricalPeriod |
+| `content.prisma`    | Article, ArticleSection, ArticleRevision, ArticleEntity, HistoricalClaim, Source, Citation, Category, Tag, Translation                                                                                                                                                                      |
+| `media.prisma`      | MediaLicense, MediaAsset, EntityMedia, ArticleMedia, AIReconstruction                                                                                                                                                                                                                       |
+| `production.prisma` | ContentProject, ProductionJob, Documentary, DocumentaryScript, DocumentaryScene, SceneAsset, SceneCitation, Voiceover, VideoAsset, VideoRender, Thumbnail, YouTubeChannel, YouTubeVideo, PublicationSchedule                                                                                |
+| `engagement.prisma` | Bookmark, ReadingHistory, Collection, CollectionItem, CategoryFollow                                                                                                                                                                                                                        |
+| `governance.prisma` | EditorialReview, CorrectionRequest, AuditLog                                                                                                                                                                                                                                                |
 
 ## Design decisions
 
@@ -49,18 +49,19 @@ pnpm user:role <email> <ROLE>
 
 These live in `prisma/migrations/20261110083700_integrity_constraints` and are covered by `tests/integration/constraints.test.ts`.
 
-| Rule                                                                                                            | Mechanism                       |
-| --------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| No year 0; month/day ranges; month and day stored only at matching precision                                    | CHECK on `historical_dates`     |
-| Coordinates in range and paired; geometry requires a named source                                               | CHECK on `locations`            |
-| Slug format; no self-referencing relations                                                                      | CHECK                           |
-| Translation, schedule, review and collection item each target exactly one thing                                 | CHECK (`num_nonnulls`)          |
-| An article cannot be public while it contains unreviewed AI text, and must have `publishedAt`                   | CHECK on `articles`             |
-| A schedule cannot be approved without a recorded approver                                                       | CHECK                           |
-| A claim cannot be VERIFIED without a verifier                                                                   | CHECK                           |
-| A YouTube video stays PRIVATE until a real video id exists                                                      | CHECK                           |
-| The audit log is append-only                                                                                    | Trigger rejecting UPDATE/DELETE |
-| An `AIReconstruction` can only attach to media of kind `AI_RECONSTRUCTION`, and such media cannot be relabelled | Triggers                        |
+| Rule                                                                                                            | Mechanism                        |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| No year 0; month/day ranges; month and day stored only at matching precision                                    | CHECK on `historical_dates`      |
+| A border names its source and attribution, is an area, and records who approved it                              | CHECK on `historical_boundaries` |
+| Coordinates in range and paired; geometry requires a named source                                               | CHECK on `locations`             |
+| Slug format; no self-referencing relations                                                                      | CHECK                            |
+| Translation, schedule, review and collection item each target exactly one thing                                 | CHECK (`num_nonnulls`)           |
+| An article cannot be public while it contains unreviewed AI text, and must have `publishedAt`                   | CHECK on `articles`              |
+| A schedule cannot be approved without a recorded approver                                                       | CHECK                            |
+| A claim cannot be VERIFIED without a verifier                                                                   | CHECK                            |
+| A YouTube video stays PRIVATE until a real video id exists                                                      | CHECK                            |
+| The audit log is append-only                                                                                    | Trigger rejecting UPDATE/DELETE  |
+| An `AIReconstruction` can only attach to media of kind `AI_RECONSTRUCTION`, and such media cannot be relabelled | Triggers                         |
 
 Not yet enforced in the database: that an entity's detail row matches its `kind`. The repository layer will guarantee this when entity writes arrive in Milestone 4.
 

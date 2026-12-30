@@ -20,7 +20,7 @@ All integrations are declared in `src/server/integrations/registry.ts` and consu
 | Redis + BullMQ | `REDIS_URL`                                      | 8         | browsing and manual editing keep working     |
 | FFmpeg         | `FFMPEG_PATH`, `FFPROBE_PATH`, `VIDEO_FONT_PATH` | 11        | none for rendering                           |
 | Remotion       | none                                             | 11        | not built (licence decision); FFmpeg renders |
-| MapLibre style | `MAP_STYLE_URL`                                  | 13        | bundled outline map                          |
+| MapLibre style | `MAP_STYLE_URL` (optional)                       | 13        | bundled Natural Earth outlines               |
 
 ## Mandatory external integrations (required for one capability each)
 
@@ -103,6 +103,10 @@ What the documentation says, and what follows from it:
 - `containsSyntheticMedia` is YouTube's altered-content disclosure. It is always set when a film contains AI reconstructions.
 
 Tokens and upload session addresses are encrypted with keys derived from `AUTH_SECRET`. Changing `AUTH_SECRET` means connecting the channel again.
+
+### Map (Milestone 13)
+
+MapLibre GL JS (BSD-3-Clause) draws the map. The base map is bundled in `public/map`: Natural Earth 1:50m outlines, public domain, no key and no requests to other servers. `MAP_STYLE_URL` may point to any MapLibre style (version 8); its provider's terms and attribution then apply. MapLibre's worker is copied to `public/map/vendor` before each build.
 
 ## Optional enhancements
 

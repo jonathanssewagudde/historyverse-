@@ -31,6 +31,7 @@ model MediaLicense {
 
   assets      MediaAsset[]
   videoAssets VideoAsset[]
+  boundaries  HistoricalBoundary[]
 
   @@map("media_licenses")
 }

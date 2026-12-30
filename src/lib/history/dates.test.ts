@@ -9,8 +9,10 @@ import {
   formatHistoricalRange,
   fromAstronomicalYear,
   ordinal,
+  parseDateInput,
   parseWikidataTime,
   toAstronomicalYear,
+  yearSpan,
   type HistoricalDate,
 } from "./dates";
 
@@ -213,5 +215,37 @@ describe("parseWikidataTime", () => {
     expect(() => parseWikidataTime({ time: "+1962-00-00T00:00:00Z", precision: 12 })).toThrow(
       InvalidHistoricalDateError,
     );
+  });
+});
+
+describe("parseDateInput", () => {
+  it.each([
+    ["1884", "1884"],
+    ["c. 1500", "c. 1500"],
+    ["c1420", "c. 1420"],
+    ["18 October 1884", "18 October 1884"],
+    ["9 oct 1962", "9 October 1962"],
+    ["Oct 1962", "October 1962"],
+    ["1890s", "1890s"],
+    ["14th century", "14th century"],
+    ["500 BCE", "500 BCE"],
+    ["500 bc", "500 BCE"],
+    ["2nd millennium BCE", "2nd millennium BCE"],
+    ["1674?", "1674 (uncertain)"],
+    ["AD 79", "79 CE"],
+  ])("reads %s, keeping its precision", (input, shown) => {
+    expect(formatHistoricalDate(parseDateInput(input)!)).toBe(shown);
+  });
+
+  it.each(["", "soon", "31 February 1900", "0", "Ma 1900", "13/10/1900", "1900-1910"])(
+    "refuses %j instead of guessing",
+    (input) => expect(parseDateInput(input)).toBeNull(),
+  );
+
+  it("knows which years a coarse date covers", () => {
+    expect(yearSpan(parseDateInput("19th century")!)).toEqual({ from: 1801, to: 1900 });
+    expect(yearSpan(parseDateInput("1890s")!)).toEqual({ from: 1890, to: 1899 });
+    expect(yearSpan(parseDateInput("1884")!)).toEqual({ from: 1884, to: 1884 });
+    expect(yearSpan(parseDateInput("1st century BCE")!)).toEqual({ from: -99, to: 0 });
   });
 });

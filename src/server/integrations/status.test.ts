@@ -66,6 +66,7 @@ describe("resolveIntegrationStates", () => {
       "ffmpeg",
       "google-signin",
       "llm",
+      "map-tiles",
       "postgres",
       "redis",
       "storage",
@@ -76,7 +77,7 @@ describe("resolveIntegrationStates", () => {
       "youtube",
     ]);
     for (const s of states.filter((x) => x.implemented))
-      expect(s.milestone).toBeLessThanOrEqual(12);
+      expect(s.milestone).toBeLessThanOrEqual(13);
   });
 
   it("needs both a secret and a database for authentication", () => {

@@ -202,3 +202,37 @@ input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* Historical map: labelled markers and MapLibre's own controls in the site's colours. */
+.history-marker {
+  max-width: 11rem;
+  overflow: hidden;
+  border: 2px solid var(--background);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.history-marker[data-kind="event"] {
+  background: var(--pink);
+}
+.history-marker[data-selected="true"] {
+  z-index: 1;
+  background: var(--lime);
+  color: var(--lime-foreground);
+}
+.history-marker[hidden] {
+  display: none;
+}
+.maplibregl-map {
+  font: inherit;
+}
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-attrib a {
+  color: #1f1f1f;
+}

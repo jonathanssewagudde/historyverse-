@@ -123,11 +123,14 @@ export function ArticlePage({
   article,
   preview = false,
   video,
+  explore,
 }: {
   article: ArticleView;
   preview?: boolean;
   /** The released documentary (or the note that there is none yet). */
   video?: ReactNode;
+  /** Links to the subject on the timeline, map and family trees. */
+  explore?: ReactNode;
 }) {
   const [intro, ...rest] = article.sections;
   const body = rest.filter((s) => s.kind !== "FURTHER_READING");
@@ -174,6 +177,7 @@ export function ArticlePage({
         <div className="mt-5">
           <ReaderTools targetId="article" title={article.title} />
         </div>
+        {explore}
       </header>
 
       {article.hero && (
