@@ -2,6 +2,26 @@
 
 All notable changes to HISTORYVERSE are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.12.0] - 2026-12-30: Milestone 12, YouTube Integration
+
+### Added
+
+- YouTube Studio (`/admin/youtube`): a Super Administrator connects the official channel through Google's consent screen. Tokens are encrypted at rest (AES-256-GCM, keys derived from `AUTH_SECRET`); disconnecting revokes them at Google
+- Private uploads (`YOUTUBE_UPLOAD` job): resumable, read from storage in parts, continuing where YouTube says it stopped. Every upload is sent as private; if YouTube ever reports otherwise it is put back at once
+- Metadata from the film itself: title, description (opening, article link, chapters, AI disclosure, narration note, image and music credits, sources), tags and chapters, within YouTube's documented limits
+- YouTube's altered-content disclosure, always on when a film contains AI reconstructions
+- Captions, the chosen thumbnail and an optional playlist are added after the upload; a failure of one is reported and never undoes the upload
+- Approved release (`PUBLISH` job): an administrator confirms having watched the private video, then publishes now, unlisted, or at a set time that YouTube itself honours. Every check runs again when the job runs. "Make private again" takes a video down at once
+- Released documentaries play on their article, on `/documentaries` and on the homepage. Nothing loads from YouTube until the reader presses play
+- `POST /api/cron/publish` also reads back videos that are processing or scheduled; live YouTube test on the Integrations page
+- Each render keeps its own manifest; `pnpm job:run <id>` runs one queued job without a worker
+- `YOUTUBE_CATEGORY_ID`, `YOUTUBE_PLAYLIST_ID`
+
+### Changed
+
+- Only administrators start renders, as the role table always said (`documentary:render`); editors still review renders and make thumbnails
+- Cancelling or retrying a job needs the same permission as starting it
+
 ## [0.11.0] - 2026-11-12: Milestone 11, Documentary Video Production
 
 ### Added

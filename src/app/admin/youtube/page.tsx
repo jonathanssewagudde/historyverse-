@@ -4,7 +4,11 @@ import { Suspense } from "react";
 
 import { AccessDenied } from "@/components/admin/access-denied";
 import { AutoRefresh } from "@/components/admin/project-forms";
-import { ConnectChannelButton, DisconnectChannelButton } from "@/components/admin/youtube-forms";
+import {
+  ConnectChannelButton,
+  DisconnectChannelButton,
+  YouTubeNotices,
+} from "@/components/admin/youtube-forms";
 import { TestServerBanner, VideoFacts } from "@/components/admin/youtube-panel";
 import { hasPermission } from "@/lib/auth/roles";
 import { authorize } from "@/server/auth/session";
@@ -95,82 +99,84 @@ async function YouTube({
         <h2 id="channel-title" className="text-2xl font-bold">
           Channel
         </h2>
-        {!status.ok ? (
-          <div className="space-y-3 text-sm">
-            <p>
-              YouTube is not set up on this server:{" "}
-              <span className="font-mono">{status.reason}</span>
-            </p>
-            <p>The owner of the channel needs to do this once, in their own Google account:</p>
-            <ol className="list-decimal space-y-1 pl-5">
-              <li>Create a Google Cloud project and enable “YouTube Data API v3”.</li>
-              <li>
-                Configure the OAuth consent screen. While it is in “Testing”, Google ends the
-                connection every 7 days; publish the app to keep it.
-              </li>
-              <li>
-                Create an OAuth client of type “Web application” with the redirect address{" "}
-                <span className="font-mono">https://your-site/api/youtube/oauth/callback</span>.
-              </li>
-              <li>
-                Set <span className="font-mono">YOUTUBE_OAUTH_CLIENT_ID</span>,{" "}
-                <span className="font-mono">YOUTUBE_OAUTH_CLIENT_SECRET</span> and{" "}
-                <span className="font-mono">YOUTUBE_OAUTH_REDIRECT_URI</span> on the server and the
-                worker, then come back here to connect.
-              </li>
-            </ol>
-            <p className="text-muted-foreground">
-              Until then, download the MP4, captions and thumbnail from a documentary&apos;s page
-              and upload them by hand.
-            </p>
-          </div>
-        ) : channel ? (
-          <div className="space-y-3 text-sm">
-            <p>
-              <strong className="text-base">{channel.title}</strong>{" "}
-              <span className="font-mono text-xs text-muted-foreground">{channel.channelId}</span>
-            </p>
-            <p className={channel.working ? "" : "text-destructive"}>
-              {channel.working
-                ? `Connected${channel.connectedBy ? ` by ${channel.connectedBy}` : ""}. The name and id above are what YouTube reported for this account.`
-                : "Google no longer accepts the saved authorisation (it was revoked or it expired). Connect again to continue."}
-            </p>
-            {channel.url && (
-              <a
-                href={channel.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary underline underline-offset-4"
-              >
-                Open the channel on YouTube (new tab)
-              </a>
-            )}
-            {canManage ? (
-              <div className="flex flex-wrap gap-3">
-                {!channel.working && <ConnectChannelButton reconnect />}
-                <DisconnectChannelButton />
-              </div>
-            ) : (
-              <p className="text-muted-foreground">
-                Super Administrators connect and disconnect the channel.
+        <YouTubeNotices>
+          {!status.ok ? (
+            <div className="space-y-3 text-sm">
+              <p>
+                YouTube is not set up on this server:{" "}
+                <span className="font-mono">{status.reason}</span>
               </p>
-            )}
-          </div>
-        ) : (
-          <div className="space-y-3 text-sm">
-            <p>
-              No channel is connected{previous ? ` (“${previous}” was disconnected)` : ""}.
-              Connecting opens Google, where the channel&apos;s owner signs in and allows
-              HISTORYVERSE to upload videos, add captions and change their visibility. The
-              permission can be withdrawn at any time, here or in the Google account.
-            </p>
-            {canManage ? (
-              <ConnectChannelButton />
-            ) : (
-              <p className="text-muted-foreground">Super Administrators connect the channel.</p>
-            )}
-          </div>
-        )}
+              <p>The owner of the channel needs to do this once, in their own Google account:</p>
+              <ol className="list-decimal space-y-1 pl-5">
+                <li>Create a Google Cloud project and enable “YouTube Data API v3”.</li>
+                <li>
+                  Configure the OAuth consent screen. While it is in “Testing”, Google ends the
+                  connection every 7 days; publish the app to keep it.
+                </li>
+                <li>
+                  Create an OAuth client of type “Web application” with the redirect address{" "}
+                  <span className="font-mono">https://your-site/api/youtube/oauth/callback</span>.
+                </li>
+                <li>
+                  Set <span className="font-mono">YOUTUBE_OAUTH_CLIENT_ID</span>,{" "}
+                  <span className="font-mono">YOUTUBE_OAUTH_CLIENT_SECRET</span> and{" "}
+                  <span className="font-mono">YOUTUBE_OAUTH_REDIRECT_URI</span> on the server and
+                  the worker, then come back here to connect.
+                </li>
+              </ol>
+              <p className="text-muted-foreground">
+                Until then, download the MP4, captions and thumbnail from a documentary&apos;s page
+                and upload them by hand.
+              </p>
+            </div>
+          ) : channel ? (
+            <div className="space-y-3 text-sm">
+              <p>
+                <strong className="text-base">{channel.title}</strong>{" "}
+                <span className="font-mono text-xs text-muted-foreground">{channel.channelId}</span>
+              </p>
+              <p className={channel.working ? "" : "text-destructive"}>
+                {channel.working
+                  ? `Connected${channel.connectedBy ? ` by ${channel.connectedBy}` : ""}. The name and id above are what YouTube reported for this account.`
+                  : "Google no longer accepts the saved authorisation (it was revoked or it expired). Connect again to continue."}
+              </p>
+              {channel.url && (
+                <a
+                  href={channel.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary underline underline-offset-4"
+                >
+                  Open the channel on YouTube (new tab)
+                </a>
+              )}
+              {canManage ? (
+                <div className="flex flex-wrap gap-3">
+                  {!channel.working && <ConnectChannelButton reconnect />}
+                  <DisconnectChannelButton />
+                </div>
+              ) : (
+                <p className="text-muted-foreground">
+                  Super Administrators connect and disconnect the channel.
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-3 text-sm">
+              <p>
+                No channel is connected{previous ? ` (“${previous}” was disconnected)` : ""}.
+                Connecting opens Google, where the channel&apos;s owner signs in and allows
+                HISTORYVERSE to upload videos, add captions and change their visibility. The
+                permission can be withdrawn at any time, here or in the Google account.
+              </p>
+              {canManage ? (
+                <ConnectChannelButton />
+              ) : (
+                <p className="text-muted-foreground">Super Administrators connect the channel.</p>
+              )}
+            </div>
+          )}
+        </YouTubeNotices>
         {status.ok && (
           <dl className="grid gap-3 text-sm sm:grid-cols-3">
             <div className="rounded-2xl bg-muted p-4">

@@ -40,6 +40,8 @@ Articles scheduled in the Studio's publishing calendar are published by `POST /a
 curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://your-site.example/api/cron/publish
 ```
 
+The same call reads back from YouTube the videos that are still processing or whose scheduled time has come. YouTube releases a scheduled video by itself; this call is what makes the site show it. Set the `YOUTUBE_OAUTH_*` values and the same `AUTH_SECRET` on the web server and the worker.
+
 Without `CRON_SECRET` the endpoint answers 404 and editors publish due articles from the calendar instead.
 
 ## Uploads

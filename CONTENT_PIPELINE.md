@@ -1,6 +1,6 @@
 # Content pipeline
 
-> **Status:** steps 1–8 are implemented (Milestones 8–11): research, grounded article draft, archival media discovery, reconstruction prompts and labelled image generation, the documentary script built from the reviewed article, the scene plan, narration and the video render. Step 9 is partly built: captions, thumbnails and the manifest exist; title, description, chapters and tags come with the upload. Steps 9–11 are completed in Milestone 12. See ROADMAP.md for how each rule below is enforced.
+> **Status:** all eleven steps are implemented (Milestones 8–12), from research to the approved release on YouTube. See ROADMAP.md for how each rule below is enforced and what has not been verified against real services.
 
 ## Generate History Project
 

@@ -267,14 +267,14 @@ test("connect, upload privately, approve the release, take it down, disconnect",
   test.setTimeout(120_000);
   const tag = `${testInfo.workerIndex}${Date.now()}`;
   const film = await seedFilm(tag);
+  // Nothing left over from an earlier attempt.
+  await withTestClient(async (c) => {
+    await c.query(`DELETE FROM "youtube_videos"`);
+    await c.query(`DELETE FROM "youtube_channels"`);
+  });
   await signUpAs(page, testInfo, "SUPER_ADMINISTRATOR", "Olive Owner");
   await page.goto("/admin/youtube");
   const channel = page.getByRole("region", { name: "Channel" });
-  // A retried run may find the channel still connected.
-  if (await channel.getByRole("button", { name: "Disconnect and revoke access" }).isVisible()) {
-    await channel.getByRole("button", { name: "Disconnect and revoke access" }).click();
-    await expect(channel).toContainText("No channel is connected");
-  }
   await expect(channel).toContainText("No channel is connected");
 
   // An answer that did not start here is ignored.
@@ -362,7 +362,7 @@ test("connect, upload privately, approve the release, take it down, disconnect",
 
   // ---- Approved release -------------------------------------------------------------------
   await video.getByRole("button", { name: "Check on YouTube" }).click();
-  await expect(video.getByRole("status")).toContainText("YouTube reports: private, processed.");
+  await expect(youtube.getByRole("status")).toContainText("YouTube reports: private, processed.");
   const release = video.getByRole("button", { name: "Approve and publish" });
   await release.click();
   await expect(video.getByRole("alert")).toContainText(
@@ -373,7 +373,7 @@ test("connect, upload privately, approve the release, take it down, disconnect",
   );
   await video.getByRole("checkbox", { name: /I watched the private video/ }).check();
   await release.click();
-  await expect(video.getByRole("status").filter({ hasText: "Approved." })).toBeVisible();
+  await expect(youtube.getByRole("status").filter({ hasText: "Approved." })).toBeVisible();
   await runJob("PUBLISH", film.doc);
   await page.reload();
   await expect(video).toContainText("public");
@@ -401,7 +401,7 @@ test("connect, upload privately, approve the release, take it down, disconnect",
 
   // ---- Takedown and disconnect ------------------------------------------------------------
   await video.getByRole("button", { name: "Make private again" }).click();
-  await expect(video.getByRole("status")).toHaveText("The video is private again.");
+  await expect(youtube.getByRole("status")).toHaveText("The video is private again.");
   expect((await onYouTube()).find((v) => v.id === uploaded.id)!.status.privacyStatus).toBe(
     "private",
   );
@@ -413,6 +413,9 @@ test("connect, upload privately, approve the release, take it down, disconnect",
 
   await page.goto("/admin/youtube");
   await channel.getByRole("button", { name: "Disconnect and revoke access" }).click();
+  await expect(channel.getByRole("status")).toHaveText(
+    "Disconnected. The access was revoked at Google.",
+  );
   await expect(channel).toContainText(
     `No channel is connected (“${FAKE_CHANNEL.title}” was disconnected)`,
   );

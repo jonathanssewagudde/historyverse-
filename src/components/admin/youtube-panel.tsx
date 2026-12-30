@@ -3,7 +3,12 @@ import Link from "next/link";
 
 import { JobStatus } from "@/components/admin/job-status";
 import { AutoRefresh } from "@/components/admin/project-forms";
-import { PublishForm, UploadForm, YouTubeButton } from "@/components/admin/youtube-forms";
+import {
+  PublishForm,
+  UploadForm,
+  YouTubeButton,
+  YouTubeNotices,
+} from "@/components/admin/youtube-forms";
 import { Badge } from "@/components/ui/badge";
 import type { getYouTubePanel } from "@/server/youtube/view";
 
@@ -167,125 +172,129 @@ export function YouTubePanel({
         </p>
       )}
 
-      {panel.videos.length > 0 && (
-        <ul className="space-y-4">
-          {panel.videos.map((v) => (
-            <li
-              key={v.id}
-              className="space-y-3 rounded-2xl border p-4"
-              aria-label={`YouTube video ${v.format}`}
-            >
-              <VideoFacts video={v} />
-              <div className="flex flex-wrap gap-2">
-                {v.videoId && canUpload && ready && (
-                  <YouTubeButton intent="check" videoId={v.id} label="Check on YouTube" />
-                )}
-                {v.interrupted && canUpload && (
-                  <>
-                    <YouTubeButton
-                      intent="retry"
-                      videoId={v.id}
-                      label="Try the upload again"
-                      variant="lime"
-                    />
-                    <YouTubeButton
-                      intent="abandon"
-                      videoId={v.id}
-                      label="Abandon this upload"
-                      variant="ghost"
-                    />
-                  </>
-                )}
-                {v.videoId &&
-                  canPublish &&
-                  ready &&
-                  (v.privacy !== "PRIVATE" || v.publishAt || v.schedule?.status === "APPROVED") && (
-                    <YouTubeButton
-                      intent="make_private"
-                      videoId={v.id}
-                      label={
-                        v.privacy !== "PRIVATE"
-                          ? "Make private again"
-                          : v.publishAt
-                            ? "Cancel the schedule"
-                            : "Withdraw the approval"
-                      }
-                      variant="destructive"
-                    />
+      <YouTubeNotices>
+        {panel.videos.length > 0 && (
+          <ul className="space-y-4">
+            {panel.videos.map((v) => (
+              <li
+                key={v.id}
+                className="space-y-3 rounded-2xl border p-4"
+                aria-label={`YouTube video ${v.format}`}
+              >
+                <VideoFacts video={v} />
+                <div className="flex flex-wrap gap-2">
+                  {v.videoId && canUpload && ready && (
+                    <YouTubeButton intent="check" videoId={v.id} label="Check on YouTube" />
                   )}
-              </div>
-              {v.videoId &&
-                v.privacy === "PRIVATE" &&
-                !v.publishAt &&
-                v.uploadStatus === "UPLOADED" && (
-                  <>
-                    {v.publicationProblems.length > 0 ? (
-                      <div
-                        role="note"
-                        className="rounded-2xl border border-dashed border-pink p-4 text-sm"
-                      >
-                        <p className="font-semibold">Before it can be released:</p>
-                        <ul className="mt-1 list-disc pl-5">
-                          {v.publicationProblems.map((p) => (
-                            <li key={p}>{p}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : canPublish && ready ? (
-                      <PublishForm videoId={v.id} title={v.title} />
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        Ready for an administrator to approve its release.
-                      </p>
+                  {v.interrupted && canUpload && (
+                    <>
+                      <YouTubeButton
+                        intent="retry"
+                        videoId={v.id}
+                        label="Try the upload again"
+                        variant="lime"
+                      />
+                      <YouTubeButton
+                        intent="abandon"
+                        videoId={v.id}
+                        label="Abandon this upload"
+                        variant="ghost"
+                      />
+                    </>
+                  )}
+                  {v.videoId &&
+                    canPublish &&
+                    ready &&
+                    (v.privacy !== "PRIVATE" ||
+                      v.publishAt ||
+                      v.schedule?.status === "APPROVED") && (
+                      <YouTubeButton
+                        intent="make_private"
+                        videoId={v.id}
+                        label={
+                          v.privacy !== "PRIVATE"
+                            ? "Make private again"
+                            : v.publishAt
+                              ? "Cancel the schedule"
+                              : "Withdraw the approval"
+                        }
+                        variant="destructive"
+                      />
                     )}
-                  </>
-                )}
-            </li>
-          ))}
-        </ul>
-      )}
+                </div>
+                {v.videoId &&
+                  v.privacy === "PRIVATE" &&
+                  !v.publishAt &&
+                  v.uploadStatus === "UPLOADED" && (
+                    <>
+                      {v.publicationProblems.length > 0 ? (
+                        <div
+                          role="note"
+                          className="rounded-2xl border border-dashed border-pink p-4 text-sm"
+                        >
+                          <p className="font-semibold">Before it can be released:</p>
+                          <ul className="mt-1 list-disc pl-5">
+                            {v.publicationProblems.map((p) => (
+                              <li key={p}>{p}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : canPublish && ready ? (
+                        <PublishForm videoId={v.id} title={v.title} />
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          Ready for an administrator to approve its release.
+                        </p>
+                      )}
+                    </>
+                  )}
+              </li>
+            ))}
+          </ul>
+        )}
 
-      {panel.uploadable.map((u) => (
-        <div key={u.renderId} className="space-y-3 rounded-2xl border p-4">
-          <h3 className="text-lg font-bold">Upload the {u.format} render</h3>
-          {u.problems.length > 0 && (
-            <div role="note" className="rounded-2xl border border-dashed border-pink p-4 text-sm">
-              <p className="font-semibold">Before uploading:</p>
-              <ul className="mt-1 list-disc pl-5">
-                {u.problems.map((p) => (
-                  <li key={p}>{p}</li>
+        {panel.uploadable.map((u) => (
+          <div key={u.renderId} className="space-y-3 rounded-2xl border p-4">
+            <h3 className="text-lg font-bold">Upload the {u.format} render</h3>
+            {u.problems.length > 0 && (
+              <div role="note" className="rounded-2xl border border-dashed border-pink p-4 text-sm">
+                <p className="font-semibold">Before uploading:</p>
+                <ul className="mt-1 list-disc pl-5">
+                  {u.problems.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {u.warnings.length > 0 && (
+              <ul className="list-disc pl-5 text-sm text-muted-foreground">
+                {u.warnings.map((w) => (
+                  <li key={w}>{w}</li>
                 ))}
               </ul>
-            </div>
-          )}
-          {u.warnings.length > 0 && (
-            <ul className="list-disc pl-5 text-sm text-muted-foreground">
-              {u.warnings.map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
-          )}
-          {u.description?.problems.map((p) => (
-            <p key={p} className="text-sm text-destructive">
-              {p}
-            </p>
-          ))}
-          {canUpload ? (
-            <UploadForm
-              renderId={u.renderId}
-              format={u.format}
-              proposed={u.proposed}
-              description={u.description?.text ?? null}
-              enabled={ready && u.problems.length === 0}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">Administrators upload to YouTube.</p>
-          )}
-        </div>
-      ))}
-      {panel.uploadable.length === 0 && panel.videos.length === 0 && (
-        <p className="text-sm text-muted-foreground">Render the video first.</p>
-      )}
+            )}
+            {u.description?.problems.map((p) => (
+              <p key={p} className="text-sm text-destructive">
+                {p}
+              </p>
+            ))}
+            {canUpload ? (
+              <UploadForm
+                renderId={u.renderId}
+                format={u.format}
+                proposed={u.proposed}
+                description={u.description?.text ?? null}
+                enabled={ready && u.problems.length === 0}
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground">Administrators upload to YouTube.</p>
+            )}
+          </div>
+        ))}
+        {panel.uploadable.length === 0 && panel.videos.length === 0 && (
+          <p className="text-sm text-muted-foreground">Render the video first.</p>
+        )}
+      </YouTubeNotices>
     </section>
   );
 }

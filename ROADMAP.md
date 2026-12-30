@@ -15,8 +15,8 @@ The milestone list in `src/config/milestones.ts` mirrors this file.
 | 8   | AI Historical Research Engine              | ✅ Complete                  |
 | 9   | Image and AI Reconstruction Studio         | ✅ Complete                  |
 | 10  | Documentary Scripts and Narration          | ✅ Complete                  |
-| 11  | Documentary Video Production Studio        | 🔍 Complete, awaiting review |
-| 12  | YouTube Integration                        | Planned                      |
+| 11  | Documentary Video Production Studio        | ✅ Complete                  |
+| 12  | YouTube Integration                        | 🔍 Complete, awaiting review |
 | 13  | Maps, Timelines and Family Trees           | Planned                      |
 | 14  | AI Assistant and Global Features           | Planned                      |
 | 15  | Testing, Optimization and Launch Readiness | Planned                      |
@@ -285,7 +285,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 - An AI pass that restructures narration (it would need a language model and a budget); a Google speech adapter.
 - Video rendering, captions and music: Milestone 11.
 
-## Milestone 11: Documentary Video Production 🔍 (in review)
+## Milestone 11: Documentary Video Production ✅
 
 - **Renderer (pipeline step 8):** a `RENDER` job composes an approved script with **FFmpeg** on the worker. It is free and local.
   - Pictures: each one fits whole over a blurred, darkened copy of itself, so portraits, maps and documents are never cropped. It gets a slow camera move (push in, pan, push out), fades, the scene's on-screen text and its own credit line (title and licence).
@@ -311,9 +311,36 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 - Animated maps and timelines on screen (Milestone 13); title, description, chapters and tags for YouTube, and the upload (Milestone 12).
 
-## Milestone 12: next steps
+## Milestone 12: YouTube Integration 🔍 (in review)
 
-YouTube integration: OAuth for a channel (owner's authorisation), private uploads of approved renders with the chosen thumbnail and captions, title, description with the manifest's credits, chapters from the scenes, the altered/synthetic content disclosure when the film contains AI reconstructions or a synthetic voice, scheduling, and linking the verified video to its article. Publishing stays an explicit administrator decision.
+- **Connecting the channel** (`/admin/youtube`): a Super Administrator signs in at Google and allows two scopes (`youtube.upload`, `youtube.force-ssl`). The answer is accepted only from the same person in the same browser. Tokens are stored encrypted and never logged. Disconnecting revokes them at Google.
+- **Private upload (pipeline step 9):** an administrator sends a finished render. Uploads are resumable and always private. YouTube makes a video public when no privacy is given, so the client refuses to send anything else.
+  - Title, opening paragraph and tags can be edited. Chapters, the AI disclosure, the narration note and all credits are added automatically from the scene plan and the render's manifest.
+  - Refused when a picture lost its approval or licence, a voice licence is not stated, or a newer script was approved.
+  - Captions, thumbnail and playlist follow the upload. Everything the Studio shows about a video is what YouTube reported.
+- **Release (steps 10–11):** a separate approval by an administrator who confirms having watched the private video. The article must be published first. Public or unlisted, now or at a set time. All checks run again as the approver when the job runs. A takedown acts at once.
+- **Readers** see a film only when YouTube confirmed it as public **and** its release was approved here. A video made public elsewhere is flagged and not shown. Plays from `youtube-nocookie.com`, and only after the reader presses play.
+- **Tests:** TESTCOUNTS
+
+### Not verified, and why
+
+- **No real YouTube call has ever been made.** That needs the owner's Google Cloud project, OAuth client and channel. The whole flow was tested against a local stand-in for Google's servers (`tests/support/fake-youtube.ts`), written from Google's documentation. It proves the logic and the protocol handling, not a real upload. The Studio shows a "Test server" banner whenever the stand-in is in use, and only a loopback address is accepted for it.
+- The default category 27 (Education) comes from YouTube's published list and was not checked against the live API.
+
+### Owner's steps to go live
+
+1. Create a Google Cloud project and enable "YouTube Data API v3".
+2. Configure the OAuth consent screen. In "Testing" status Google ends the connection after 7 days; publish the app to keep it.
+3. Create a "Web application" OAuth client with the redirect address `https://<site>/api/youtube/oauth/callback`.
+4. Set `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET` and `YOUTUBE_OAUTH_REDIRECT_URI` on the web server and the worker, then connect at `/admin/youtube`.
+
+### Not done (planned)
+
+- View counts and other analytics (Milestone 15). Editing the title or description after the upload is done in YouTube Studio.
+
+## Milestone 13: next steps
+
+Interactive historical map (MapLibre), world timeline, kingdom timelines and family trees, from the dated claims and places already in the database.
 
 ## Continuation notes (for the next coding session)
 
@@ -325,4 +352,6 @@ YouTube integration: OAuth for a channel (owner's authorisation), private upload
 - The Buganda article draft (`data/articles/buganda-kingdom.json`) still awaits the owner's editorial approval. It has never been published in the development database.
 - Rendering: `apt-get install ffmpeg fonts-dejavu-core` on the worker and web server (`FFMPEG_PATH`, `FFPROBE_PATH`, `VIDEO_FONT_PATH`).
 - Narration engines: `apt-get install espeak-ng` (free). Piper: `pip install piper-tts` plus a voice model (`.onnx` and `.onnx.json`) from huggingface.co/rhasspy/piper-voices, then set `PIPER_PATH` and `PIPER_MODEL`. Check the voice's model card before publishing.
+- YouTube tests use a local stand-in on port 3190 (`YOUTUBE_TEST_ORIGIN`), started by the e2e global setup.
+- Commit and push the milestone branch after every working step: cloud containers are replaced without notice.
 - Background jobs: start Redis (`service redis-server start`) and a worker (`pnpm worker`). The dev `.env.local` has `REDIS_URL=redis://127.0.0.1:6379`; tests use database 1 and the `historyverse-test` prefix.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import { createContext, useActionState, useContext, useId, useState, type ReactNode } from "react";
 
 import {
   connectYouTubeAction,
@@ -19,13 +19,38 @@ const textareaClass =
 const selectClass =
   "h-11 rounded-xl border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30";
 
-function Status({ state }: { state: YouTubeState }) {
-  if (!state) return null;
+const Announce = createContext<(message: string | null) => void>(() => undefined);
+
+/**
+ * Confirmations for everything inside. Most decisions remove their own form or button from the
+ * page (an uploaded render, a released video), so the confirmation is kept here instead.
+ */
+export function YouTubeNotices({ children }: { children: ReactNode }) {
+  const [message, setMessage] = useState<string | null>(null);
   return (
-    <p
-      role={state.ok ? "status" : "alert"}
-      className={state.ok ? "text-sm" : "text-sm font-medium text-destructive"}
-    >
+    <Announce.Provider value={setMessage}>
+      <div role="status" className={message ? "rounded-2xl border border-lime p-3 text-sm" : ""}>
+        {message}
+      </div>
+      {children}
+    </Announce.Provider>
+  );
+}
+
+/** A decision whose success is announced by YouTubeNotices; errors stay next to the form. */
+function useDecision(action: (prev: YouTubeState, formData: FormData) => Promise<YouTubeState>) {
+  const announce = useContext(Announce);
+  return useActionState<YouTubeState, FormData>(async (prev, formData) => {
+    const result = await action(prev, formData);
+    announce(result?.ok ? result.message : null);
+    return result;
+  }, null);
+}
+
+function Status({ state }: { state: YouTubeState }) {
+  if (!state || state.ok) return null;
+  return (
+    <p role="alert" className="text-sm font-medium text-destructive">
       {state.message}
     </p>
   );
@@ -48,7 +73,7 @@ export function ConnectChannelButton({ reconnect = false }: { reconnect?: boolea
 }
 
 export function DisconnectChannelButton() {
-  const [state, act, pending] = useActionState<YouTubeState>(disconnectYouTubeAction, null);
+  const [state, act, pending] = useDecision(disconnectYouTubeAction);
   return (
     <form action={act} className="space-y-2">
       <Button type="submit" variant="outline" disabled={pending}>
@@ -73,7 +98,7 @@ export function YouTubeButton({
   variant?: "lime" | "outline" | "ghost" | "destructive";
   ariaLabel?: string;
 }) {
-  const [state, act, pending] = useActionState<YouTubeState, FormData>(youtubeAction, null);
+  const [state, act, pending] = useDecision(youtubeAction);
   return (
     <form action={act} className="inline-flex flex-wrap items-center gap-2">
       <input type="hidden" name="intent" value={intent} />
@@ -101,7 +126,7 @@ export function UploadForm({
   enabled: boolean;
 }) {
   const id = useId();
-  const [state, act, pending] = useActionState<YouTubeState, FormData>(youtubeAction, null);
+  const [state, act, pending] = useDecision(youtubeAction);
   const [title, setTitle] = useState(proposed.title);
   const [tags, setTags] = useState(proposed.tags.join(", "));
   const tagCount = tagsLength(
@@ -196,7 +221,7 @@ export function UploadForm({
 
 export function PublishForm({ videoId, title }: { videoId: string; title: string }) {
   const id = useId();
-  const [state, act, pending] = useActionState<YouTubeState, FormData>(youtubeAction, null);
+  const [state, act, pending] = useDecision(youtubeAction);
   const [timing, setTiming] = useState<"now" | "later">("now");
   const [privacy, setPrivacy] = useState("PUBLIC");
   return (

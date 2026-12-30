@@ -82,6 +82,28 @@ Voices are stock synthetic voices; no one's voice is cloned. Recorded narration 
 
 **Remotion is not used.** The specification lists it, but its licence is free only for individuals and companies of up to three employees; larger organisations need a paid company licence. A paid licence is the owner's decision, so nothing was bought or installed. FFmpeg covers every Milestone 11 feature. Remotion could add React-based motion graphics (animated maps, kinetic titles) later if the owner approves the licence.
 
+### YouTube (Milestone 12)
+
+YouTube Data API v3 over plain HTTPS, following Google's documentation and discovery document (revision 20261111).
+
+| Setting                                                   | Purpose                                                                |
+| --------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET`  | The owner's OAuth client ("Web application")                           |
+| `YOUTUBE_OAUTH_REDIRECT_URI`                              | `https://<site>/api/youtube/oauth/callback`, exactly as registered     |
+| `YOUTUBE_CATEGORY_ID` (default 27), `YOUTUBE_PLAYLIST_ID` | Category and optional playlist for every upload                        |
+| `YOUTUBE_TEST_ORIGIN`                                     | Tests only: a local stand-in server. Only loopback addresses are valid |
+
+What the documentation says, and what follows from it:
+
+- An upload without `privacyStatus` becomes **public**. The client always sends `private`.
+- `videos.update` replaces the whole `status` part, so every settable field is sent back, including the disclosure.
+- Default quota: 100 uploads a day, plus 10,000 units a day for other calls (captions 400; update, thumbnail and playlist entry 50 each; reads 1).
+- A video that was public before cannot be scheduled again.
+- An OAuth app in "Testing" status gets a connection that ends after 7 days.
+- `containsSyntheticMedia` is YouTube's altered-content disclosure. It is always set when a film contains AI reconstructions.
+
+Tokens and upload session addresses are encrypted with keys derived from `AUTH_SECRET`. Changing `AUTH_SECRET` means connecting the channel again.
+
 ## Optional enhancements
 
 | Integration             | Env                                                 | Milestone |
