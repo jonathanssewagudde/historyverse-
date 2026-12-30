@@ -347,7 +347,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 - **Borders:** only from a named, dated, licensed GeoJSON file, approved by an editor. Drawn dashed and called approximate unless surveyed.
 - **Family trees** (`/family-trees`): office holders and their relatives, with every link in words and its source.
 - **Timeline Manager** (`/admin/timelines`): to check, add and verify all of it.
-- **Tests:** TESTCOUNTS
+- **Tests:** 290 unit/component, 171 integration, 118 end-to-end.
 
 ### Not verified, and why
 
