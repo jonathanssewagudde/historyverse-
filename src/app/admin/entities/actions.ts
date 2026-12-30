@@ -76,6 +76,7 @@ const IMPORT_KINDS = new Set<ImportKind>([
   "PERSON",
   "EVENT",
   "PERIOD",
+  "LOCATION",
 ]);
 
 /** Import one Wikidata item (and its main image's licence metadata) as an unreviewed draft. */

@@ -46,6 +46,10 @@ export const availableRoutes: ReadonlySet<string> = new Set([
   "/explore",
   "/documentaries",
   "/admin/youtube",
+  "/timeline",
+  "/map",
+  "/family-trees",
+  "/admin/timelines",
 ]);
 
 export function isRouteAvailable(href: string): boolean {
@@ -88,6 +92,7 @@ export const footerNav: { heading: string; items: NavItem[] }[] = [
       { title: "Search", href: "/search", milestone: 6 },
       { title: "Timeline", href: "/timeline", milestone: 13 },
       { title: "Map", href: "/map", milestone: 13 },
+      { title: "Family trees", href: "/family-trees", milestone: 13 },
       { title: "Today in History", href: "/today-in-history", milestone: 14 },
       { title: "Collections", href: "/collections", milestone: 14 },
     ],

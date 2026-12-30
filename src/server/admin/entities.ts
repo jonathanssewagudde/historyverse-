@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { EntityKind, Prisma, PrismaClient } from "@/generated/prisma/client";
+import type { Certainty, EntityKind, Prisma, PrismaClient } from "@/generated/prisma/client";
 import { hasPermission, type Role } from "@/lib/auth/roles";
 import { recordAudit } from "@/server/audit";
 import { formatDateRow, formatDateRowRange } from "@/server/history/date-row";
@@ -143,6 +143,7 @@ export async function decideClaim(
   actor: Actor,
   claimId: string,
   decision: "VERIFIED" | "REJECTED" | "UNVERIFIED",
+  certainty?: Certainty,
 ) {
   if (!hasPermission(actor.role, "claim:verify")) {
     throw new EntityAdminError("Only editors can verify claims.");
@@ -162,8 +163,10 @@ export async function decideClaim(
       verification: decision,
       verifiedById: decided ? actor.id : null,
       verifiedAt: decided ? new Date() : null,
+      ...(certainty ? { certainty } : {}),
     },
   });
+  if (decision === "VERIFIED") await attachVerifiedClaim(db, claimId);
   await recordAudit({
     action: `claim.${decision.toLowerCase()}`,
     actor,
@@ -171,6 +174,45 @@ export async function decideClaim(
     metadata: { entityId: claim.entityId, previous: claim.verification },
   });
   return claim.entityId;
+}
+
+/**
+ * Wikidata often states the same family link or reign twice (on the father and on the child).
+ * Whichever statement an editor verifies becomes the evidence for the link.
+ */
+async function attachVerifiedClaim(db: PrismaClient, claimId: string) {
+  const claim = await db.historicalClaim.findUniqueOrThrow({ where: { id: claimId } });
+  const qid = (claim.value as { id?: string } | null)?.id;
+  if (!claim.entityId || !claim.property || !qid) return;
+  const unproven = {
+    OR: [{ claimId: null }, { claim: { verification: { not: "VERIFIED" as const } } }],
+  };
+  if (claim.property === "P39") {
+    await db.leadershipTerm.updateMany({
+      where: { personId: claim.entityId, office: { wikidataId: qid }, ...unproven },
+      data: { claimId, certainty: claim.certainty },
+    });
+    return;
+  }
+  if (!["P22", "P25", "P26", "P40"].includes(claim.property)) return;
+  const other = await db.entity.findUnique({ where: { wikidataId: qid }, select: { id: true } });
+  if (!other) return;
+  const [me, them] = [claim.entityId, other.id];
+  const between =
+    claim.property === "P40"
+      ? [{ fromId: me, toId: them, type: "PARENT_OF" as const }]
+      : claim.property === "P26"
+        ? [
+            { fromId: me, toId: them, type: "SPOUSE_OF" as const },
+            { fromId: them, toId: me, type: "SPOUSE_OF" as const },
+          ]
+        : [{ fromId: them, toId: me, type: "PARENT_OF" as const }];
+  for (const link of between) {
+    await db.royalRelationship.updateMany({
+      where: { ...link, ...unproven },
+      data: { claimId, certainty: claim.certainty },
+    });
+  }
 }
 
 /** Edit the short neutral description shown on entity pages and in search. */
