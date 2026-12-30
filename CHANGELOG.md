@@ -22,6 +22,11 @@ All notable changes to HISTORYVERSE are documented here. The format follows [Kee
 - Only administrators start renders, as the role table always said (`documentary:render`); editors still review renders and make thumbnails
 - Cancelling or retrying a job needs the same permission as starting it
 
+### Fixed
+
+- Signing in works in builds made without `AUTH_SECRET` (CI, container images). Before, such a build stored "signed out" in the profile and Studio pages, so nobody could open them. GitHub's CI had been failing on this since Milestone 3
+- Rendered films use standard HD colour (BT.709, limited range, tagged) whatever the source pictures were, with FFmpeg 6 and 8 alike
+
 ## [0.11.0] - 2026-11-12: Milestone 11, Documentary Video Production
 
 ### Added

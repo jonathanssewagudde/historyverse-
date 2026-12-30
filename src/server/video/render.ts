@@ -180,6 +180,23 @@ export function fitOnBlur(width: number, height: number) {
   ].join(";");
 }
 
+/**
+ * Standard HD video colour (BT.709, limited range), whatever the source picture was. Without it
+ * a film mixes JPEG and PNG colour ranges between scenes, and players guess how to show them.
+ */
+const VIDEO_COLOUR =
+  "scale=out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709";
+const COLOUR_TAGS = [
+  "-color_range",
+  "tv",
+  "-colorspace",
+  "bt709",
+  "-color_primaries",
+  "bt709",
+  "-color_trc",
+  "bt709",
+];
+
 interface SegmentSpec {
   image: string;
   seconds: number;
@@ -209,7 +226,7 @@ async function renderSegment(
   const m = motion(spec.motion, frames);
   const filters = [
     // Upscale first so the camera move stays smooth.
-    fitOnBlur(width * 2, height * 2),
+    `${VIDEO_COLOUR},${fitOnBlur(width * 2, height * 2)}`,
     `zoompan=z='${m.z}':x='${m.x}':y='${m.y}':d=${frames}:s=${width}x${height}:fps=${FPS}`,
   ];
   if (spec.reconstruction) {
@@ -248,6 +265,7 @@ async function renderSegment(
     "veryfast",
     "-crf",
     "20",
+    ...COLOUR_TAGS,
     "-an",
     out,
   ]);
@@ -489,6 +507,7 @@ export function createRenderHandler(
               "20",
               "-pix_fmt",
               "yuv420p",
+              ...COLOUR_TAGS,
             ]
           : ["-c:v", "copy"]),
         "-c:a",

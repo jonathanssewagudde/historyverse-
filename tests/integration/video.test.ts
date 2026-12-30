@@ -69,7 +69,15 @@ const probe = (file: string) =>
       encoding: "utf8",
     }),
   ) as {
-    streams: { codec_type: string; codec_name: string; width?: number; height?: number }[];
+    streams: {
+      codec_type: string;
+      codec_name: string;
+      width?: number;
+      height?: number;
+      pix_fmt?: string;
+      color_range?: string;
+      color_space?: string;
+    }[];
     format: { duration: string };
   };
 /** RGB of one pixel of the frame at `seconds`. */
@@ -233,16 +241,18 @@ describe("rendering with FFmpeg", () => {
     const info = probe(file);
     const video = info.streams.find((s) => s.codec_type === "video")!;
     expect(video).toMatchObject({ codec_name: "h264", width: 1920, height: 1080 });
+    // Standard HD video colour, whatever the source pictures were (one is a JPEG, one a PNG).
+    expect(video).toMatchObject({ pix_fmt: "yuv420p", color_range: "tv", color_space: "bt709" });
     expect(info.streams.find((s) => s.codec_type === "audio")?.codec_name).toBe("aac");
     expect(Number(info.format.duration)).toBeGreaterThan(3.8);
     expect(Number(info.format.duration)).toBeLessThan(4.3);
 
     // The label box sits top-left on the reconstruction (scene 2), never on the photograph.
-    const labelBox = [0x1a, 0x12, 0x03];
+    const labelBox = [38, 31, 18]; // #1A1203 at 88% over the grey picture
     expect(near(pixel(file, 3, 26, 26), labelBox)).toBe(true);
     expect(near(pixel(file, 1, 26, 26), labelBox)).toBe(false);
     // Elsewhere the reconstruction is the plain grey picture.
-    expect(near(pixel(file, 3, 960, 400), [0x80, 0x80, 0x80])).toBe(true);
+    expect(near(pixel(file, 3, 960, 400), [0x80, 0x80, 0x80], 4)).toBe(true);
 
     const captions = await db.videoAsset.findMany({
       where: { documentaryId, kind: "SUBTITLES", title: { contains: r.id } },

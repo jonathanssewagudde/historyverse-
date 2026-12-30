@@ -27,9 +27,12 @@ export interface CurrentUser {
  * Memoised per request with React `cache`.
  */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  // Read the request first. It marks every caller as request-time work; checking the configuration
+  // first would let a build without AUTH_SECRET prerender "signed out" into the pages for good.
+  const requestHeaders = await headers();
   if (!isAuthConfigured()) return null;
 
-  const session = await getAuth().api.getSession({ headers: await headers() });
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
   if (!session) return null;
 
   const user = await getDb().user.findUnique({

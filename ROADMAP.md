@@ -353,5 +353,6 @@ Interactive historical map (MapLibre), world timeline, kingdom timelines and fam
 - Rendering: `apt-get install ffmpeg fonts-dejavu-core` on the worker and web server (`FFMPEG_PATH`, `FFPROBE_PATH`, `VIDEO_FONT_PATH`).
 - Narration engines: `apt-get install espeak-ng` (free). Piper: `pip install piper-tts` plus a voice model (`.onnx` and `.onnx.json`) from huggingface.co/rhasspy/piper-voices, then set `PIPER_PATH` and `PIPER_MODEL`. Check the voice's model card before publishing.
 - YouTube tests use a local stand-in on port 3190 (`YOUTUBE_TEST_ORIGIN`), started by the e2e global setup.
+- After every push, check GitHub's CI (`gh run list`). It builds without `.env.local` and with a newer FFmpeg, which has found real bugs.
 - Commit and push the milestone branch after every working step: cloud containers are replaced without notice.
 - Background jobs: start Redis (`service redis-server start`) and a worker (`pnpm worker`). The dev `.env.local` has `REDIS_URL=redis://127.0.0.1:6379`; tests use database 1 and the `historyverse-test` prefix.
