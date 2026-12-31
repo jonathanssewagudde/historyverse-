@@ -329,7 +329,7 @@ test("search engines, the homepage and share previews get the published article"
   expect(xml).not.toMatch(/\/(admin|profile|bookmarks|collections\/)/);
 
   await page.goto("/kingdoms/buganda");
-  await expect(page.locator("#article")).toBeVisible();
+  await expect(page.getByRole("article")).toBeVisible();
   const data = await page
     .locator('script[type="application/ld+json"]')
     .evaluateAll((all) => all.flatMap((s) => JSON.parse(s.textContent!)));

@@ -26,10 +26,14 @@ Everything on one machine: web server, worker, scheduler, PostgreSQL, Redis, nig
    ```bash
    SITE_DOMAIN=example.org
    NEXT_PUBLIC_SITE_URL=https://example.org
-   NEXT_PUBLIC_CONTACT_EMAIL=            # shown on the privacy page
-   POSTGRES_PASSWORD=                    # openssl rand -hex 24 (letters and digits only)
-   AUTH_SECRET=                          # openssl rand -base64 32
-   CRON_SECRET=                          # openssl rand -hex 32
+   # Shown on the privacy page
+   NEXT_PUBLIC_CONTACT_EMAIL=
+   # openssl rand -hex 24 (letters and digits only)
+   POSTGRES_PASSWORD=
+   # openssl rand -base64 32
+   AUTH_SECRET=
+   # openssl rand -hex 32
+   CRON_SECRET=
    ```
 
 3. Start it. Migrations and reference data are applied before the web server starts:
@@ -115,4 +119,7 @@ Static files under `/_next/static` are cached for a year and public media for a 
 ## What was tested
 
 - The production image was built and the compose stack started from empty volumes: migrations, reference data, web server, worker, scheduler, nightly backup, restore into an empty database.
+- Fake `X-Forwarded-For` headers did not get around the sign-in limit; the site recovered by itself after the database and Redis were stopped and started.
+- Video rendering and narration tests passed with the FFmpeg and eSpeak NG versions inside the image.
+- On a 4-core machine that also ran the load generator: about 45 to 50 full pages per second, no errors with 50 simultaneous connections. On a simulated slow phone (4 times slower processor, 1.6 Mbit/s) the main content appeared within 1.6 seconds and layout shift stayed below 0.06.
 - **Not tested:** a public domain with a real certificate, a CDN, S3 with a real provider, and a server with real traffic.

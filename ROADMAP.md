@@ -396,6 +396,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 - **Analytics:** built in, daily totals only.
 - **Search engines:** sitemap, robots, canonical addresses, structured data, share image.
 - **Remaining sections:** monarchs, presidents, civilizations, events, stories, About, Privacy.
+- **Speed:** measured on a simulated slow phone and under load; page content no longer jumps while loading. Numbers are in DEPLOYMENT.md.
 - **Accessibility:** automatic checks of every public page and every Studio page, with the problems found fixed.
 - **Operations:** production containers, backup and restore, error pages, structured error log, health of database and queue.
 - **Tests:** @@TESTS@@

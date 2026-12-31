@@ -213,7 +213,6 @@ test.describe("AI Studio", () => {
     await expect(integrations.getByRole("row", { name: /Europeana/ })).toContainText(
       "Not configured",
     );
-    await expect(integrations.getByRole("row", { name: /Europeana/ })).toContainText("Milestone 4");
 
     const activity = page.getByRole("region", { name: "Recent activity" });
     await expect(activity.getByText("user.registered").first()).toBeVisible();
@@ -235,7 +234,7 @@ test.describe("AI Studio", () => {
     ).toBeVisible();
   });
 
-  test("studio navigation lists unbuilt modules without linking to them", async ({
+  test("studio navigation links every module, now that all are built", async ({
     page,
   }, testInfo) => {
     const email = uniqueEmail(testInfo);
@@ -243,15 +242,14 @@ test.describe("AI Studio", () => {
     await setRole(email, "ADMINISTRATOR");
     await page.goto("/admin");
     const nav = page.getByRole("navigation", { name: "Studio" });
-    // Milestones 3–13 modules are links; later ones are labelled with their milestone.
-    await expect(nav.getByRole("link")).toHaveCount(25);
+    await expect(nav.getByRole("link")).toHaveCount(26);
+    await expect(nav.getByText(/^M\d+$/)).toHaveCount(0);
     await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute(
       "aria-current",
       "page",
     );
     await expect(nav.getByRole("link", { name: "Historical Media Library" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Analytics" })).toHaveCount(0);
-    await expect(nav.getByText("Analytics")).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Analytics" })).toBeVisible();
   });
 });
 
