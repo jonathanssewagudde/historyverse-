@@ -8,6 +8,7 @@ import {
   type HistoricalDate,
 } from "@/lib/history/dates";
 import { recordAudit } from "@/server/audit";
+import { saveCommonsFile } from "@/server/content/media-files";
 import { createLogger } from "@/server/logger";
 import type { CommonsFile } from "@/server/sources/commons/client";
 import { wikidataUrl, type WikidataClient } from "@/server/sources/wikidata/client";
@@ -537,45 +538,7 @@ async function importMedia(deps: ImportDeps, items: ImportedEntity[], report: Im
         });
       continue;
     }
-    const { license } = file;
-    const licenseRow = await deps.db.mediaLicense.upsert({
-      where: { code: license.code },
-      create: {
-        code: license.code,
-        name: license.name,
-        family: license.family,
-        url: license.url,
-        requiresAttribution: license.requiresAttribution,
-        allowsCommercialUse: license.allowsCommercialUse,
-        allowsDerivatives: license.allowsDerivatives,
-        requiresShareAlike: license.requiresShareAlike,
-        publishable: license.publishable,
-      },
-      update: {},
-    });
-    const data = {
-      title: file.title.replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, ""),
-      description: file.description,
-      creator: file.creator,
-      sourceUrl: file.descriptionUrl,
-      licenseId: licenseRow.id,
-      attribution: file.attribution,
-      mimeType: file.mimeType,
-      width: file.width,
-      height: file.height,
-    };
-    const asset = await deps.db.mediaAsset.upsert({
-      where: { sourceName_sourceRef: { sourceName: "Wikimedia Commons", sourceRef: file.title } },
-      // Whether this is a photograph, artwork or map is an editorial judgement, so it starts
-      // UNCLASSIFIED and pending review.
-      create: {
-        ...data,
-        kind: "UNCLASSIFIED",
-        sourceName: "Wikimedia Commons",
-        sourceRef: file.title,
-      },
-      update: data,
-    });
+    const asset = await saveCommonsFile(deps.db, file);
     await deps.db.entityMedia.upsert({
       where: { entityId_mediaId: { entityId: entity.id, mediaId: asset.id } },
       create: { entityId: entity.id, mediaId: asset.id, role: "primary" },

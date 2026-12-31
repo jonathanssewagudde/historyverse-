@@ -4,9 +4,18 @@ All notable changes to HISTORYVERSE are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `pnpm article:load <file> --media` records the Wikimedia Commons pictures an article names, with their licences, and attaches them to the draft. An editor still approves each one
+- Three pictures in the Buganda draft: the engraving of Mwanga II, a 2019 photograph of Muwenda Mutebi II and the United Nations map of Uganda
+
 ### Changed
 
-- Buganda article draft, after the owner's review: one 1900 agreement instead of two, a more precise land division, Ganda tradition's own account of Kimera, "royal fleet of canoes" instead of "outrigger canoes", and a more careful wording of the rivalry with Bunyoro. Added the Uganda Martyrs (1885–1887), the 1894 protectorate and Mwanga II's 1897 war and exile, with six new sources. It is still an unpublished draft
+- Buganda article draft, after the owner's review: one 1900 agreement instead of two, a more precise land division, Ganda tradition's own account of Kimera, "royal fleet of canoes" instead of "outrigger canoes", and a more careful wording of the rivalry with Bunyoro. Added the Uganda Martyrs (1885–1887), the 1894 protectorate and Mwanga II's 1897 war and exile, with seven new sources. The land division now follows the text of the 1900 agreement itself. It is still an unpublished draft
+
+### Removed
+
+- The portraits of Muteesa I and Muteesa II from the Buganda draft: their origin and rights are not clear enough
 
 ## [0.15.0] - 2026-12-31: Milestone 15, Testing, Optimization, Launch
 

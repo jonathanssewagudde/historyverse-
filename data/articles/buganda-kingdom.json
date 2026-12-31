@@ -77,15 +77,6 @@
       "reliabilityNote": "Scholarly history. Only the publisher's online summary of chapter 2 (pp. 20–42) was read, not the full chapter."
     },
     {
-      "key": "kawa-1900-agreement",
-      "type": "WEBSITE",
-      "title": "The Buganda Agreement of 1900",
-      "publisher": "KAWA Digital Books, Topics in East African History",
-      "url": "https://kawa.ac.ug/eastafricanhistory/the_buganda_agreement_of_1900.html",
-      "accessedAt": "2026-12-31",
-      "reliabilityNote": "School teaching page without references; another page on the site gives a wrong date for the death of Mwanga II. Cited only for the land division. The text of the agreement would be a better source."
-    },
-    {
       "key": "martyrs-shrine",
       "type": "WEBSITE",
       "title": "Uganda Martyrs Catholic Shrine, Namugongo",
@@ -93,18 +84,6 @@
       "url": "https://www.ugandamartyrsshrine.org.ug/",
       "accessedAt": "2026-12-31",
       "reliabilityNote": "The Catholic Church's own account. Cited only for the years and for the 22 Catholic martyrs."
-    },
-    {
-      "key": "wikipedia-uganda-martyrs",
-      "type": "ENCYCLOPEDIA",
-      "title": "Uganda Martyrs",
-      "authors": ["Wikipedia contributors"],
-      "publisher": "Wikipedia",
-      "url": "https://en.wikipedia.org/w/index.php?title=Uganda_Martyrs&oldid=1393023129",
-      "accessedAt": "2026-12-31",
-      "repository": "wikipedia",
-      "licenseNote": "CC BY-SA 4.0. Used as a research input only; no text is copied.",
-      "reliabilityNote": "Community-edited. Cited for the 23 Anglican martyrs and for the disagreement among historians. A scholarly source would be better."
     },
     {
       "key": "wikipedia-mwanga-ii",
@@ -116,19 +95,49 @@
       "accessedAt": "2026-12-31",
       "repository": "wikipedia",
       "licenseNote": "CC BY-SA 4.0. Used as a research input only; no text is copied.",
-      "reliabilityNote": "Community-edited. Cited for the events of 1897–1903. A scholarly source would be better."
+      "reliabilityNote": "Community-edited. Cited for the month of the 1897 war, the defeat and the year of death, 1903. A scholarly source would be better."
     },
     {
-      "key": "wikipedia-daudi-chwa-ii",
-      "type": "ENCYCLOPEDIA",
-      "title": "Daudi Cwa II of Buganda",
-      "authors": ["Wikipedia contributors"],
-      "publisher": "Wikipedia",
-      "url": "https://en.wikipedia.org/w/index.php?title=Daudi_Cwa_II_of_Buganda&oldid=1376946300",
+      "key": "uganda-agreement-1900",
+      "type": "PRIMARY_SOURCE",
+      "title": "The Uganda Agreement of 1900 (Buganda Agreement)",
+      "publisher": "Transcription hosted by crteducazione.org",
+      "publishedYear": 1900,
+      "url": "https://www.crteducazione.org/wp-content/uploads/2025/03/UGA_The_Uganda_Agreement_1900_EN.pdf",
       "accessedAt": "2026-12-31",
-      "repository": "wikipedia",
-      "licenseNote": "CC BY-SA 4.0. Used as a research input only; no text is copied.",
-      "reliabilityNote": "Community-edited. Cited only for the succession of Daudi Chwa II as an infant."
+      "reliabilityNote": "Transcription of the English text signed at Mengo on 10 March 1900, not a facsimile. Its land figures add up to the total it states, and FitzSimons (2013) gives the same 19,600 and 8,000 square miles."
+    },
+    {
+      "key": "fitzsimons-2013",
+      "type": "THESIS",
+      "title": "Elite African Political Craft in Buganda: The Kabula Generation, 1888-1927",
+      "authors": ["William F. FitzSimons"],
+      "publisher": "Tufts University (MA thesis)",
+      "publishedYear": 2013,
+      "url": "https://dl.tufts.edu/downloads/gh93h954m",
+      "accessedAt": "2026-12-31",
+      "reliabilityNote": "Master's thesis with full references. It argues that Mwanga II rebelled mainly against his own chiefs and calls 1897 an abdication; other historians describe an anti-colonial revolt."
+    },
+    {
+      "key": "ucu-martyrs",
+      "type": "WEBSITE",
+      "title": "The Complete Historical Documentation of the Uganda Martyrs",
+      "publisher": "Uganda Christian University",
+      "publishedYear": 2026,
+      "url": "https://ucu.ac.ug/Downloads/UCU_Uganda_Martyrs_Documentation.pdf",
+      "accessedAt": "2026-12-31",
+      "reliabilityNote": "Commemorative account by an Anglican university, partly based on Wikipedia and newspapers. Cited only for the 23 martyrs the Church of Uganda commemorates and the 22 Catholics."
+    },
+    {
+      "key": "rowe-1964",
+      "type": "JOURNAL_ARTICLE",
+      "title": "The Purge of Christians at Mwanga's Court: A Reassessment of this Episode in Buganda History",
+      "authors": ["J. A. Rowe"],
+      "publisher": "The Journal of African History 5(1), Cambridge University Press",
+      "publishedYear": 1964,
+      "url": "https://doi.org/10.1017/S0021853700004503",
+      "accessedAt": "2026-12-31",
+      "reliabilityNote": "Scholarly article. Only the opening extract on the publisher's site was read, not the full article."
     }
   ],
   "sections": [
@@ -154,12 +163,12 @@
     {
       "kind": "CHRONOLOGY",
       "heading": "Trade, faith and war (1840s–1890s)",
-      "body": "Coastal Arab traders from Zanzibar, seeking ivory, had reached Lake Victoria by 1844. One of them, Ahmad bin Ibrahim, introduced the kabaka to imported cloth, guns and gunpowder, and also to Islam.[@loc-1990|Long-Distance Trade and Foreign Contact] By the 1860s caravans were arriving in Buganda in growing numbers.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nEuropean visitors followed. John Hanning Speke passed through Buganda in 1862, and Henry Stanley stayed in 1875. Finding Kabaka Muteesa I apparently receptive to Christianity, Stanley persuaded the Church Missionary Society to send missionaries, who arrived in 1877; French Catholic White Fathers came two years later.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nBy the mid-1880s Protestant, Catholic and Muslim converts all held important positions at court.[@loc-1990|Long-Distance Trade and Foreign Contact] Between 1885 and 1887, Christian converts were killed on the orders of Kabaka Mwanga II. The churches remember 22 Catholics and 23 Anglicans among them as the Uganda Martyrs.[@martyrs-shrine|Home page][@wikipedia-uganda-martyrs|Introduction] Historians disagree about the reasons.[@wikipedia-uganda-martyrs] When the young kabaka tried to halt the spread of these foreign creeds, armed converts deposed him in 1888, beginning four years of civil war. Muslims at first prevailed and proclaimed an Islamic state, but they were defeated, and the Protestant and Catholic factions then ruled through a kabaka who depended on them.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nIn January 1892 fighting broke out between Protestant and Catholic converts. The British officer Frederick Lugard intervened with a Maxim gun on the side of the pro-British Protestants, and the French Catholic mission was burned.[@loc-1990|Long-Distance Trade and Foreign Contact]"
+      "body": "Coastal Arab traders from Zanzibar, seeking ivory, had reached Lake Victoria by 1844. One of them, Ahmad bin Ibrahim, introduced the kabaka to imported cloth, guns and gunpowder, and also to Islam.[@loc-1990|Long-Distance Trade and Foreign Contact] By the 1860s caravans were arriving in Buganda in growing numbers.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nEuropean visitors followed. John Hanning Speke passed through Buganda in 1862, and Henry Stanley stayed in 1875. Finding Kabaka Muteesa I apparently receptive to Christianity, Stanley persuaded the Church Missionary Society to send missionaries, who arrived in 1877; French Catholic White Fathers came two years later.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nBy the mid-1880s Protestant, Catholic and Muslim converts all held important positions at court.[@loc-1990|Long-Distance Trade and Foreign Contact] Between 1885 and 1887, Christian converts were killed on the orders of Kabaka Mwanga II. The churches remember 22 Catholics and 23 Anglicans among them as the Uganda Martyrs.[@martyrs-shrine|Home page][@ucu-martyrs|Chapter 8] Historians disagree about the reasons.[@rowe-1964|Opening extract] When the young kabaka tried to halt the spread of these foreign creeds, armed converts deposed him in 1888, beginning four years of civil war. Muslims at first prevailed and proclaimed an Islamic state, but they were defeated, and the Protestant and Catholic factions then ruled through a kabaka who depended on them.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nIn January 1892 fighting broke out between Protestant and Catholic converts. The British officer Frederick Lugard intervened with a Maxim gun on the side of the pro-British Protestants, and the French Catholic mission was burned.[@loc-1990|Long-Distance Trade and Foreign Contact]"
     },
     {
       "kind": "CHRONOLOGY",
       "heading": "Under British rule (1894–1950s)",
-      "body": "Britain established the Uganda Protectorate, centred on Buganda, in 1894.[@loc-1990|Eastern Lacustrine Bantu] In July 1897 Mwanga II went to war against the British and was defeated. They deposed him, and in 1899 he was exiled to the Seychelles, where he died in 1903.[@wikipedia-mwanga-ii|Final years] His infant son became Kabaka Daudi Chwa II.[@wikipedia-daudi-chwa-ii|Introduction]\n\nProtestant Baganda chiefs allied with the British in the conquest of the surrounding region. In return, Britain awarded Buganda half of the territory taken from Bunyoro, including part of Bunyoro's historic heartland and several Nyoro royal tombs. Buganda grew from ten to twenty counties (*amasaza*), and these \"lost counties\" remained a grievance in Bunyoro.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nThe Buganda Agreement of 1900, negotiated by Commissioner Sir Harry Johnston, gave Buganda wide self-government under indirect rule and kept the kabaka's line.[@loc-1990|Long-Distance Trade and Foreign Contact][@loc-1990|The Colonial Era] It divided the land. About half became Crown land, and about 8,000 square miles were shared among the kabaka, the royal family, ministers and chiefs as private estates, which became known as *mailo* land.[@kawa-1900-agreement] It also imposed a tax on huts and guns, with the chiefs as collectors.[@loc-1990|The Colonial Era] Baganda agents were then sent to administer neighbouring areas for the British; in Bunyoro, a 1907 uprising known as *nyangire* (\"refusing\") forced their withdrawal.[@loc-1990|The Colonial Era]\n\nCotton grown on the new estates made Buganda prosperous compared with the rest of the protectorate, and schools such as Mengo High School and King's College Budo trained a new generation.[@loc-1990|The Colonial Era] The long-serving chief minister, Sir Apolo Kagwa, resigned in 1926, while Kabaka Daudi Chwa II remained a figurehead under indirect rule.[@loc-1990|The Colonial Era]"
+      "body": "Britain established the Uganda Protectorate, centred on Buganda, in 1894.[@loc-1990|Eastern Lacustrine Bantu] In July 1897 Mwanga II went to war against the British and the Baganda chiefs allied with them, and was defeated.[@fitzsimons-2013|p. 32][@wikipedia-mwanga-ii|Final years] His one-year-old son, Daudi Chwa II, was made kabaka in his place, with three senior chiefs, among them Apolo Kagwa, ruling as regents.[@fitzsimons-2013|p. 32] Mwanga was deported to the Seychelles in 1899,[@fitzsimons-2013|p. 50] and died there in 1903.[@wikipedia-mwanga-ii|Final years]\n\nProtestant Baganda chiefs allied with the British in the conquest of the surrounding region. In return, Britain awarded Buganda half of the territory taken from Bunyoro, including part of Bunyoro's historic heartland and several Nyoro royal tombs. Buganda grew from ten to twenty counties (*amasaza*), and these \"lost counties\" remained a grievance in Bunyoro.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nThe Buganda Agreement of 1900, negotiated by Commissioner Sir Harry Johnston, gave Buganda wide self-government under indirect rule and kept the kabaka's line.[@loc-1990|Long-Distance Trade and Foreign Contact][@loc-1990|The Colonial Era] It also divided the land, which it estimated at 19,600 square miles. The British administration took 9,000 square miles of waste and uncultivated land and control of 1,500 square miles of forest. About 1,000 chiefs and private landowners were allotted 8,000 square miles, and the kabaka, his family and the leading chiefs received smaller estates of their own.[@uganda-agreement-1900|Article 15] The chiefs' private estates became known as *mailo* land.[@loc-1990|The Colonial Era] The agreement imposed a tax on huts and guns as well, with the chiefs as collectors.[@loc-1990|The Colonial Era] Baganda agents were then sent to administer neighbouring areas for the British; in Bunyoro, a 1907 uprising known as *nyangire* (\"refusing\") forced their withdrawal.[@loc-1990|The Colonial Era]\n\nCotton grown on the new estates made Buganda prosperous compared with the rest of the protectorate, and schools such as Mengo High School and King's College Budo trained a new generation.[@loc-1990|The Colonial Era] The long-serving chief minister, Sir Apolo Kagwa, resigned in 1926, while Kabaka Daudi Chwa II remained a figurehead under indirect rule.[@loc-1990|The Colonial Era]"
     },
     {
       "kind": "CHRONOLOGY",
@@ -214,9 +223,9 @@
       "cite": [{ "source": "loc-1990", "locator": "Long-Distance Trade and Foreign Contact" }]
     },
     {
-      "statement": "The Buganda Agreement divides the land between the Crown and the kabaka, royal family, ministers and chiefs.",
+      "statement": "The Buganda Agreement divides the land between the British administration, about 1,000 chiefs and landowners, and the kabaka and his family.",
       "date": { "year": 1900, "precision": "year" },
-      "cite": [{ "source": "kawa-1900-agreement" }]
+      "cite": [{ "source": "uganda-agreement-1900", "locator": "Article 15" }]
     },
     {
       "statement": "Chief minister Sir Apolo Kagwa resigns.",
@@ -273,20 +282,8 @@
       "sourceRef": "File:King Mwanga II Buganda.jpg",
       "kind": "ARTWORK",
       "altText": "Engraved portrait of a man in a turban and dark robe, captioned in German \"König Mwanga von Uganda\".",
-      "caption": "Kabaka Mwanga II, in an engraving captioned \"König Mwanga von Uganda\".",
+      "caption": "Kabaka Mwanga II, in an engraving captioned \"König Mwanga von Uganda\". Koloniales Bildarchiv, Universitätsbibliothek Frankfurt am Main.",
       "hero": true
-    },
-    {
-      "sourceRef": "File:Mutesa I.jpg",
-      "kind": "AUTHENTIC_PHOTO",
-      "altText": "Black-and-white portrait of a man wearing a cap and a robe with a beaded collar.",
-      "caption": "Portrait identified as Kabaka Muteesa I. Photographer and date unknown."
-    },
-    {
-      "sourceRef": "File:Sir. Edward Fredrick Mutesa, The President of Uganda.jpg",
-      "kind": "AUTHENTIC_PHOTO",
-      "altText": "Black-and-white photograph of a man in a white military dress uniform and peaked cap.",
-      "caption": "Muteesa II, captioned \"Sir Edward Fredrick Mutesa, The President of Uganda\"."
     },
     {
       "sourceRef": "File:Kabaka Muwenda Mutebi II cropped.jpg",
