@@ -7,6 +7,7 @@ import { ArticleActions } from "@/components/content/article-actions";
 import { CorrectionForm } from "@/components/content/correction-form";
 import { ReaderTools } from "@/components/content/reader-tools";
 import { RichText } from "@/components/content/rich-text";
+import { ScrollToHash } from "@/components/content/scroll-to-hash";
 import { EmptyState } from "@/components/home/empty-state";
 import { MediaFrame, type MediaKind } from "@/components/media/media-frame";
 import { cn } from "@/lib/utils";
@@ -139,6 +140,7 @@ export function ArticlePage({
 
   return (
     <article id="article" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6">
+      <ScrollToHash />
       {preview && (
         <div
           role="note"

@@ -136,7 +136,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 ### Not done (planned)
 
-- Semantic search with pgvector embeddings (optional; needs an embedding provider), in Milestone 14 alongside the AI assistant.
+- Semantic search with pgvector embeddings (optional; needs an embedding provider). See Milestone 14 for why it is still open.
 - Searching unpublished, imported records: that belongs in the Studio (Milestone 7).
 - "Popular searches" ranked by real usage requires analytics (Milestone 15).
 
@@ -338,7 +338,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 - View counts and other analytics (Milestone 15). Editing the title or description after the upload is done in YouTube Studio.
 
-## Milestone 13: Maps, Timelines and Family Trees 🔍 (in review)
+## Milestone 13: Maps, Timelines and Family Trees ✅
 
 - **One rule:** a date, reign, family link, position or border is public only after an editor verified the claim that states it, and the claim cites a source. Nothing is inferred. Gaps stay gaps.
 - **Living people** are left out unless they hold a verified office that an editor assigned to a state. Anyone without a recorded death counts as possibly living unless born over 110 years ago. The Buganda import contains a child born in 2011, which is why this is strict.
@@ -359,9 +359,37 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 - Animated maps and timelines inside documentaries (they wait for the Remotion decision); semantic place search; "Today in History" (Milestone 14).
 
-## Milestone 14: next steps
+## Milestone 14: AI Assistant and Global Features 🔍 (in review)
 
-Ask History (an assistant that answers only from verified, cited content), Today in History, bookmarks and collections, more languages and notifications.
+- **Ask History** (`/ask-history`) finds passages of published articles (`search_passages`, written and removed with publication) and verified timeline facts. Rare and unknown words weigh most, so a passage that only shares a common word is not offered.
+  - **Default, free:** the passages are quoted word for word, each with its sources and a link to its section. No AI is involved.
+  - **With a language model:** a short answer, labelled as written by AI. Each sentence must name its passages, and its numbers and names must occur in them; other sentences are dropped. A failed or unusable reply falls back to quotes. The checks cannot prove that a sentence means what its passage says, and the page tells the reader so.
+  - **Money:** a paid model needs both `ASSISTANT_DAILY_BUDGET_USD` and `AI_MONTHLY_BUDGET_USD`, both 0 by default. The highest possible cost is reserved first, one question at a time.
+  - **Privacy:** questions are not stored, logged or put in the address. With a paid model they are sent to that provider.
+- **Today in History:** only verified dates known to the day, in the calendar of their source. The living-person rule applies.
+- **Library:** bookmarks, private collections, followed topics, and reading history that is off by default and deleted when turned off. Only an editor can make a collection public, and only their own.
+- **Notifications:** in the app only.
+- **Quiz:** no AI. Wrong options are always true dates of other events, and statements that contain their year are left out.
+- **Listen:** the reader's browser reads the article; a voice installed on the device is preferred. Some browsers offer only online voices, which send the article text (never personal data) to the browser's maker.
+- **Languages:** nine, for menus and buttons. The page stays marked as English and translated text carries its own language and direction.
+- **Tests:** UNIT unit/component, INTEG integration, E2E end-to-end.
+
+### Not verified, and why
+
+- **No real language model has answered a question.** The checks were tested with stand-in models, because a real one needs a key and budget or a local model.
+- **The translations are AI-written** and no native speaker has checked them.
+- **Listening** was tested with a stand-in for the browser's voice; it has not been heard on real devices.
+- The development site shows empty Ask, Today and quiz pages until an article is published. They were looked at with the Buganda article published in a throwaway copy of the database.
+
+### Not done (planned)
+
+- Semantic (embedding) search: relevance cannot be tuned honestly without a real embedding model to test against, and word search with synonyms answered the test questions.
+- Translated articles: they need a translation and review workflow per language. The data model has a place for them.
+- Fully mirrored right-to-left layout for Arabic, email notifications.
+
+## Milestone 15: next steps
+
+Security review, performance, accessibility, SEO, analytics, deployment and final end-to-end testing.
 
 ## Continuation notes (for the next coding session)
 

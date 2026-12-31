@@ -93,3 +93,11 @@ The compose file also creates `historyverse_test`, which integration and e2e tes
 
 - Use a least-privilege application role. A privileged role must create the `pg_trgm` and `vector` extensions once, before `pnpm db:deploy`.
 - Enable automated backups and test a restore before launch (Milestone 15 checklist).
+
+## Assistant and readers (Milestone 14)
+
+- `search_passages`: citable passages of published articles with the sources each cites. Replaced or removed in the same transaction as `search_documents`; rebuilt by `pnpm search:reindex`.
+- `assistant_usage`: one row per paid answer with its reserved and actual cost. It holds no question and no user.
+- `notifications`: in-app messages per reader, deleted with the account.
+- `users.keepReadingHistory`: false by default. Nothing is written to `reading_history` while it is false, and turning it off deletes what was kept.
+- `bookmarks`, `collections`, `collection_items`, `category_follows` (from Milestone 3) are now in use.

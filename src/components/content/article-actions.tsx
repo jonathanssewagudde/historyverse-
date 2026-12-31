@@ -3,7 +3,6 @@
 import { Bell, BellRing, Bookmark, BookmarkCheck, FolderPlus } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
 import { articleLibraryAction } from "@/app/(public)/bookmarks/actions";
@@ -38,7 +37,6 @@ function form(fields: Record<string, string>) {
  * reader's own state is fetched afterwards. Every change is checked again on the server.
  */
 export function ArticleActions({ articleId }: { articleId: string }) {
-  const pathname = usePathname();
   const [reader, setReader] = useState<Reader | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -68,20 +66,23 @@ export function ArticleActions({ articleId }: { articleId: string }) {
       const step = Math.max(0, Math.min(4, Math.floor(read * 4))) * 25;
       if (step <= sent) return;
       sent = step;
-      articleLibraryAction(form({ intent: "progress", articleId, progress: String(step) })).catch(
-        () => {},
-      );
+      fetch("/api/me/progress", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ articleId, progress: step }),
+      }).catch(() => {});
     };
     report();
     window.addEventListener("scroll", report, { passive: true });
     return () => window.removeEventListener("scroll", report);
   }, [keepHistory, articleId]);
 
-  if (!reader) return null;
+  if (!reader) return null; // also while prerendering: below this line there is a browser
   if (!reader.signedIn) {
     return (
       <Button variant="outline" size="sm" asChild>
-        <Link href={`/sign-in?next=${encodeURIComponent(pathname)}` as Route}>
+        <Link href={`/sign-in?next=${encodeURIComponent(window.location.pathname)}` as Route}>
           <Bookmark aria-hidden /> <T>Save</T>
         </Link>
       </Button>

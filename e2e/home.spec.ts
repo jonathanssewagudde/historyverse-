@@ -64,7 +64,12 @@ test.describe("homepage", () => {
       .locator("a[href]")
       .evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
     for (const href of hrefs) {
-      expect(href.startsWith("#") || isRouteAvailable(href), `unexpected link: ${href}`).toBe(true);
+      // Published articles are listed too, when another test has just published one.
+      const known =
+        href.startsWith("#") ||
+        isRouteAvailable(href) ||
+        /^\/(kingdoms|countries|people)\/[^/]+$/.test(href);
+      expect(known, `unexpected link: ${href}`).toBe(true);
     }
   });
 

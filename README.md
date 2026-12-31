@@ -7,7 +7,7 @@ HISTORYVERSE is an AI-assisted historical knowledge platform made of two applica
 - **Public platform:** a sourced historical encyclopedia with articles, archival media, maps, timelines, family trees, documentaries and a grounded AI history assistant.
 - **HISTORYVERSE AI Studio** (`/admin`): a private studio for research, article editing, media licensing, documentary scripting, narration, video rendering and YouTube publishing.
 
-> **Status:** Milestones 1–12 are complete. Milestone 13 (Maps, Timelines and Family Trees) is awaiting review. See [ROADMAP.md](./ROADMAP.md).
+> **Status:** Milestones 1–13 are complete. Milestone 14 (AI Assistant and Global Features) is awaiting review. See [ROADMAP.md](./ROADMAP.md).
 > No historical content is published yet. Content arrives from Milestone 4 onward, sourced and reviewed.
 
 ## Requirements
@@ -67,12 +67,14 @@ Health probe: `GET /api/health`.
 
 ## Known limitations
 
-- Public pages: homepage, kingdoms, countries, people, timeline, map, family trees, documentaries, search, explore, sign-in, sign-up and profile. The AI Studio (`/admin`) has the CMS of Milestone 7, the research engine of Milestone 8, the media and reconstruction studio of Milestone 9, documentary scripts and narration of Milestone 10, the video editor, music library and thumbnails of Milestone 11, the YouTube Studio of Milestone 12 and the Timeline Manager of Milestone 13. Navigation shows every later route as unavailable, with the milestone that delivers it.
+- Public pages: homepage, kingdoms, countries, people, timeline, map, family trees, documentaries, search, explore, Ask History, Today in History, quiz, collections, library, notifications, sign-in, sign-up and profile. The AI Studio (`/admin`) has the CMS of Milestone 7, the research engine of Milestone 8, the media and reconstruction studio of Milestone 9, documentary scripts and narration of Milestone 10, the video editor, music library and thumbnails of Milestone 11, the YouTube Studio of Milestone 12 and the Timeline Manager of Milestone 13. Navigation shows every later route as unavailable, with the milestone that delivers it.
 - No email delivery yet, so there is no email verification or self-service password reset. Super Administrators assign roles at `/admin/users` (or with `pnpm user:role`).
 - The first article (Buganda) is a draft awaiting editorial approval; until an editor publishes it, the public sections show empty states.
 - Homepage topic cards are planned subjects (name and region only). Search covers published articles only, so it stays small until more articles are approved.
 - Scheduled publishing needs a scheduler calling `POST /api/cron/publish` with `CRON_SECRET`; without one, editors run due publications from the calendar.
 - The timeline, map and family trees stay empty until an editor verifies facts in the Timeline Manager (`/admin/timelines`). No historical borders are included.
+- Ask History quotes passages unless a language model is configured; a paid one also needs `ASSISTANT_DAILY_BUDGET_USD` and `AI_MONTHLY_BUDGET_USD`. The assistant, Today in History and the quiz have nothing to show until an article is published. After upgrading, run `pnpm search:reindex` once to index passages of articles published earlier.
+- Menus are available in nine languages, translated by AI and not yet checked by native speakers. Articles are in English.
 - YouTube needs the owner's own Google OAuth client and channel (see ROADMAP.md, Milestone 12). It has only been tested against a local stand-in, never the real service. Without it, download the MP4, captions and thumbnail and upload them by hand.
 - Video renders run on the worker with FFmpeg (free). The web server also needs FFmpeg for thumbnails and music checks. Remotion, named in the specification, is not used: its licence needs a paid company licence for larger organisations, which awaits the owner's decision.
 - Narration works for free with eSpeak NG (installed separately); Piper voices need their licence checked before publishing. Paid voices need a key, a price and a budget.

@@ -90,15 +90,16 @@ export const milestones: Milestone[] = [
   {
     number: 13,
     title: "Maps, Timelines, Family Trees",
-    status: "in_review",
+    status: "complete",
     summary:
       "MapLibre map with period selector, global timeline, royal genealogies, Timeline Manager.",
   },
   {
     number: 14,
     title: "AI Assistant and Global Features",
-    status: "planned",
-    summary: "RAG assistant, multilingual UI, bookmarks, audio articles, quizzes, collections.",
+    status: "in_review",
+    summary:
+      "Ask History from cited passages, Today in History, bookmarks, collections, notifications, quizzes, listening, nine interface languages.",
   },
   {
     number: 15,

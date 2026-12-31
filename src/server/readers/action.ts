@@ -8,7 +8,6 @@ import {
   createCollection,
   deleteCollection,
   LibraryError,
-  recordProgress,
   setBookmark,
   setCollectionPublic,
   setFollow,
@@ -50,9 +49,6 @@ export async function performLibraryAction(formData: FormData): Promise<LibraryS
       case "clear-history":
         await clearHistory(db, user);
         return { ok: true, message: "Reading history cleared." };
-      case "progress":
-        await recordProgress(db, user, text("articleId"), Number(text("progress")));
-        return { ok: true, message: "" };
       case "create-collection": {
         const id = await createCollection(db, user, {
           title: text("title"),

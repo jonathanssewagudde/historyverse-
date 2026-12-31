@@ -24,23 +24,8 @@ import { hasPermission, isRole, roleLabels } from "@/lib/auth/roles";
  * prerendered static shell. What it shows is a convenience only; the server enforces access.
  */
 export function UserMenu() {
-  const router = useRouter();
-  const pathname = usePathname();
   const { t } = useT();
   const { data, isPending } = authClient.useSession();
-  const userId = data?.user.id;
-  const [unread, setUnread] = useState(0);
-
-  // Asked again on every page change, so the dot goes away after the messages are read.
-  useEffect(() => {
-    if (!userId) return;
-    const abort = new AbortController();
-    fetch("/api/me/notifications", { signal: abort.signal, cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { unread: 0 }))
-      .then((body: { unread: number }) => setUnread(body.unread))
-      .catch(() => {});
-    return () => abort.abort();
-  }, [userId, pathname]);
 
   if (isPending) {
     return <span aria-hidden className="size-9 animate-pulse rounded-full bg-muted" />;
@@ -49,14 +34,41 @@ export function UserMenu() {
   if (!data?.user) {
     return (
       <Button size="sm" asChild>
-        <Link href="/sign-in">
-          <T>Sign in</T>
+        <Link href="/sign-in" aria-label={t("Sign in")}>
+          {/* Some languages need more room than the smallest phones have. */}
+          <UserRound className="min-[420px]:hidden" aria-hidden />
+          <span className="hidden min-[420px]:inline">
+            <T>Sign in</T>
+          </span>
         </Link>
       </Button>
     );
   }
 
-  const { user } = data;
+  return <SignedInMenu user={data.user} />;
+}
+
+/** Rendered in the browser only, once the session is known, so it may read the current page. */
+function SignedInMenu({
+  user,
+}: {
+  user: { id: string; name: string; email: string; role?: string | null };
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { t } = useT();
+  const [unread, setUnread] = useState(0);
+
+  // Asked again on every page change, so the dot goes away after the messages are read.
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch("/api/me/notifications", { signal: abort.signal, cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { unread: 0 }))
+      .then((body: { unread: number }) => setUnread(body.unread))
+      .catch(() => {});
+    return () => abort.abort();
+  }, [user.id, pathname]);
+
   const role = isRole(user.role) ? user.role : "USER";
   const initial = (user.name || user.email).trim().charAt(0).toUpperCase();
 
