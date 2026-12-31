@@ -129,6 +129,9 @@ describe("with a published article", () => {
     await setKeepHistory(db, ann, true);
     for (const p of [25, 75, 50, 999, Number.NaN]) await recordProgress(db, ann, articleId, p);
     expect((await getLibrary(db, ann)).history[0]!.progress).toBe(100);
+    await db.readingHistory.deleteMany();
+    await Promise.all([0, 75, 25, 50].map((p) => recordProgress(db, ann, articleId, p)));
+    expect((await getLibrary(db, ann)).history[0]!.progress).toBe(75);
     await setKeepHistory(db, ann, false);
     expect(await db.readingHistory.count()).toBe(0);
   });

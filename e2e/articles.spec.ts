@@ -483,7 +483,11 @@ test("a reader saves, collects and follows; an editor's collection goes public",
   await expect(main.getByText("Added to the collection.")).toBeVisible();
   await main.getByRole("button", { name: "Follow Lake kingdoms" }).click();
   await expect(main.getByRole("button", { name: "Following Lake kingdoms" })).toBeVisible();
+  const reported = page.waitForRequest(
+    (r) => r.url().endsWith("/api/me/progress") && r.postDataJSON().progress >= 50,
+  );
   await main.getByRole("heading", { name: "Sources and references" }).scrollIntoViewIfNeeded();
+  await reported;
 
   await page.goto("/bookmarks");
   const region = (name: string) => main.getByRole("region", { name });

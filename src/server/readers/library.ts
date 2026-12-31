@@ -111,12 +111,15 @@ export async function recordProgress(
   if (!user?.keepReadingHistory) return false;
   await requireArticle(db, articleId);
   const value = Math.max(0, Math.min(100, Math.round(Number.isFinite(progress) ? progress : 0)));
-  const key = { userId_articleId: { userId: reader.id, articleId } };
-  const existing = await db.readingHistory.findUnique({ where: key });
   await db.readingHistory.upsert({
-    where: key,
+    where: { userId_articleId: { userId: reader.id, articleId } },
     create: { userId: reader.id, articleId, progress: value },
-    update: { progress: Math.max(existing?.progress ?? 0, value), lastReadAt: new Date() },
+    update: { lastReadAt: new Date() },
+  });
+  // Reports can arrive out of order, so the database itself only ever lets the number grow.
+  await db.readingHistory.updateMany({
+    where: { userId: reader.id, articleId, progress: { lt: value } },
+    data: { progress: value },
   });
   return true;
 }

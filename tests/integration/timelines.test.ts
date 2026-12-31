@@ -462,6 +462,7 @@ describe("the manager and articles", () => {
       timeline: "/timeline?about=buganda",
       map: `/map?focus=${buganda}`,
       familyTree: "/family-trees/buganda",
+      quiz: null, // too few verified dates
     });
   });
 });
