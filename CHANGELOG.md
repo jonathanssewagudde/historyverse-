@@ -2,6 +2,12 @@
 
 All notable changes to HISTORYVERSE are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- Buganda article draft, after the owner's review: one 1900 agreement instead of two, a more precise land division, Ganda tradition's own account of Kimera, "royal fleet of canoes" instead of "outrigger canoes", and a more careful wording of the rivalry with Bunyoro. Added the Uganda Martyrs (1885–1887), the 1894 protectorate and Mwanga II's 1897 war and exile, with six new sources. It is still an unpublished draft
+
 ## [0.15.0] - 2026-12-31: Milestone 15, Testing, Optimization, Launch
 
 ### Added
