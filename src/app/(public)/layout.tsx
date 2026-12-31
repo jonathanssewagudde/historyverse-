@@ -6,7 +6,8 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="flex flex-1 flex-col">
+      {/* At least one screen tall, so the footer does not appear and jump while content streams in. */}
+      <main id="main" className="flex min-h-svh flex-1 flex-col">
         {children}
       </main>
       <SiteFooter />

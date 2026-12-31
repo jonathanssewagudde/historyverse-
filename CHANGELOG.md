@@ -2,6 +2,33 @@
 
 All notable changes to HISTORYVERSE are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.15.0] - 2026-12-31: Milestone 15, Testing, Optimization, Launch
+
+### Added
+
+- Analytics (`/admin/analytics`): page views, referring sites, searches, searches without results, questions asked and server errors, as daily totals. No cookies, no visitor identifiers and no outside service. `ANALYTICS_PROVIDER=none` turns it off
+- For search engines: sitemap, robots file, canonical addresses, structured data for articles and documentaries, and a share image. A site without https tells search engines not to index it
+- Pages for monarchs, presidents, civilizations, events and stories, plus About and Privacy
+- Readers can download everything stored about them and delete their account
+- Content security policy and stricter response headers
+- Error pages with an error number that matches the server's log
+- `Dockerfile` and `docker-compose.production.yml`: the whole platform on one server with automatic https, background worker, scheduler and nightly backups
+- `pnpm backup` and `pnpm restore`. Restoring refuses a database that is not empty and a copy whose checksum is wrong
+- Accessibility tests of every public page, light and dark, and every Studio page
+
+### Changed
+
+- Homepage topic cards link to their article once it is published
+- "Popular searches" are ranked by real searches; until there are enough, they are labelled as suggestions
+- The audit log no longer stores email addresses, network addresses or browser names for sign-ups and sign-ins
+- `/api/health` also reports the job queue
+- Better Auth 1.7.32 and React 19.3.1, with security updates for indirect dependencies
+
+### Fixed
+
+- Rate limits could be avoided by sending a made-up `X-Forwarded-For` header. Set `TRUSTED_PROXIES` when several proxies are used
+- Skipped heading levels and buttons whose accessible name differed from their visible text
+
 ## [0.14.0] - 2026-12-31: Milestone 14, AI Assistant and Global Features
 
 ### Added

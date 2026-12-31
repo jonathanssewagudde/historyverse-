@@ -17,9 +17,9 @@ The milestone list in `src/config/milestones.ts` mirrors this file.
 | 10  | Documentary Scripts and Narration          | ✅ Complete                  |
 | 11  | Documentary Video Production Studio        | ✅ Complete                  |
 | 12  | YouTube Integration                        | ✅ Complete                  |
-| 13  | Maps, Timelines and Family Trees           | 🔍 Complete, awaiting review |
-| 14  | AI Assistant and Global Features           | Planned                      |
-| 15  | Testing, Optimization and Launch Readiness | Planned                      |
+| 13  | Maps, Timelines and Family Trees           | ✅ Complete                  |
+| 14  | AI Assistant and Global Features           | ✅ Complete                  |
+| 15  | Testing, Optimization and Launch Readiness | 🔍 Complete, awaiting review |
 
 ## Milestone 1: Project Foundation ✅
 
@@ -138,7 +138,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 - Semantic search with pgvector embeddings (optional; needs an embedding provider). See Milestone 14 for why it is still open.
 - Searching unpublished, imported records: that belongs in the Studio (Milestone 7).
-- "Popular searches" ranked by real usage requires analytics (Milestone 15).
+- "Popular searches" ranked by real usage arrived in Milestone 15.
 
 ## Milestone 7: Administrator CMS ✅
 
@@ -170,7 +170,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 ### Not done (planned)
 
-- Timeline Manager (Milestone 13) and Analytics (Milestone 15) remain labelled in the Studio navigation.
+- Timeline Manager arrived in Milestone 13 and Analytics in Milestone 15.
 - AI reconstructions are managed in the AI Image Studio (Milestone 9); the library refuses to reclassify them.
 - Settings are environment-based; there is no in-browser settings editor, by design.
 - No email notifications for reviews or reader reports yet (no email provider is configured).
@@ -336,7 +336,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 ### Not done (planned)
 
-- View counts and other analytics (Milestone 15). Editing the title or description after the upload is done in YouTube Studio.
+- YouTube view counts. Editing the title or description after the upload is done in YouTube Studio.
 
 ## Milestone 13: Maps, Timelines and Family Trees ✅
 
@@ -359,7 +359,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 - Animated maps and timelines inside documentaries (they wait for the Remotion decision); semantic place search; "Today in History" (Milestone 14).
 
-## Milestone 14: AI Assistant and Global Features 🔍 (in review)
+## Milestone 14: AI Assistant and Global Features ✅
 
 - **Ask History** (`/ask-history`) finds passages of published articles (`search_passages`, written and removed with publication) and verified timeline facts. Rare and unknown words weigh most, so a passage that only shares a common word is not offered.
   - **Default, free:** the passages are quoted word for word, each with its sources and a link to its section. No AI is involved.
@@ -387,9 +387,36 @@ At the owner's request after review, the UI moved from the original editorial "m
 - Translated articles: they need a translation and review workflow per language. The data model has a place for them.
 - Fully mirrored right-to-left layout for Arabic, email notifications.
 
-## Milestone 15: next steps
+## Milestone 15: Testing, Optimization, Launch 🔍 (in review)
 
-Security review, performance, accessibility, SEO, analytics, deployment and final end-to-end testing.
+### Delivered
+
+- **Security:** content security policy, stricter headers, rate limits that ignore forged addresses, dependency updates, and a test that every Studio action checks a permission first.
+- **Privacy:** data download and account deletion for readers, a privacy page that describes what the code does, and no personal data in new audit entries.
+- **Analytics:** built in, daily totals only.
+- **Search engines:** sitemap, robots, canonical addresses, structured data, share image.
+- **Remaining sections:** monarchs, presidents, civilizations, events, stories, About, Privacy.
+- **Accessibility:** automatic checks of every public page and every Studio page, with the problems found fixed.
+- **Operations:** production containers, backup and restore, error pages, structured error log, health of database and queue.
+- **Tests:** @@TESTS@@
+
+### Not verified, and why
+
+- **No public deployment.** It needs a host, a domain and a contact address chosen by the owner. The containers were run on one machine without https.
+- **No manual accessibility test** with a screen reader or by people with disabilities. Automatic checks find only part of the problems.
+- **The privacy page is not legal advice.** It describes the software; the owner should have it reviewed for the countries served.
+- **No security audit by an outside party.**
+
+### Before opening to the public (owner)
+
+1. Read and approve the Buganda article, then verify its facts in the Timeline Manager. Until then the public site is mostly empty.
+2. Choose a host and a domain, then follow DEPLOYMENT.md.
+3. Set `NEXT_PUBLIC_CONTACT_EMAIL` and have the privacy page reviewed.
+4. Send the backups to a second place and repeat the restore drill there.
+
+### Not done (optional, later)
+
+- Semantic search, translated articles, a mirrored layout for Arabic, email delivery (verification, password reset), alerts to a phone or inbox.
 
 ## Continuation notes (for the next coding session)
 

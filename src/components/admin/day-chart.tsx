@@ -112,7 +112,12 @@ export function DayChart({
           <div aria-hidden className="mt-2 flex font-mono text-xs text-muted-foreground">
             {days.map((d, i) => (
               <span key={d.day} className="min-w-0 flex-1 overflow-visible whitespace-nowrap">
-                {i % every === 0 && i <= days.length - every / 2 ? label(d.day, "short") : ""}
+                {i % every === 0 && i <= days.length - every / 2 && (
+                  // Phones have room for every second label.
+                  <span className={(i / every) % 2 === 1 ? "hidden sm:inline" : undefined}>
+                    {label(d.day, "short")}
+                  </span>
+                )}
               </span>
             ))}
           </div>

@@ -11,8 +11,8 @@ process.on("SIGTERM", () => process.exit(0));
 process.on("SIGINT", () => process.exit(0));
 
 const log = (level, message, data) =>
-  console.log(
-    JSON.stringify({ level, scope: "scheduler", message, time: new Date().toISOString(), data }),
+  process.stdout.write(
+    `${JSON.stringify({ level, scope: "scheduler", message, time: new Date().toISOString(), data })}\n`,
   );
 
 for (;;) {
