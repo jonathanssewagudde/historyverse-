@@ -399,7 +399,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 - **Speed:** measured on a simulated slow phone and under load; page content no longer jumps while loading. Numbers are in DEPLOYMENT.md.
 - **Accessibility:** automatic checks of every public page and every Studio page, with the problems found fixed.
 - **Operations:** production containers, backup and restore, error pages, structured error log, health of database and queue.
-- **Tests:** @@TESTS@@
+- **Tests:** 362 unit and component, 217 integration, 160 end-to-end (desktop and mobile). Rendering and narration tests also pass inside the production image.
 
 ### Not verified, and why
 
