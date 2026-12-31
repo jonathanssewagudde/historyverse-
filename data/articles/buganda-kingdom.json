@@ -64,22 +64,87 @@
       "accessedAt": "2026-11-11",
       "repository": "constituteproject.org",
       "reliabilityNote": "English text of the constitution as published by the Constitute Project."
+    },
+    {
+      "key": "wrigley-1996",
+      "type": "BOOK",
+      "title": "Kingship and State: The Buganda Dynasty",
+      "authors": ["Christopher Wrigley"],
+      "publisher": "Cambridge University Press",
+      "publishedYear": 1996,
+      "url": "https://doi.org/10.1017/CBO9780511584763.004",
+      "accessedAt": "2026-12-31",
+      "reliabilityNote": "Scholarly history. Only the publisher's online summary of chapter 2 (pp. 20–42) was read, not the full chapter."
+    },
+    {
+      "key": "kawa-1900-agreement",
+      "type": "WEBSITE",
+      "title": "The Buganda Agreement of 1900",
+      "publisher": "KAWA Digital Books, Topics in East African History",
+      "url": "https://kawa.ac.ug/eastafricanhistory/the_buganda_agreement_of_1900.html",
+      "accessedAt": "2026-12-31",
+      "reliabilityNote": "School teaching page without references; another page on the site gives a wrong date for the death of Mwanga II. Cited only for the land division. The text of the agreement would be a better source."
+    },
+    {
+      "key": "martyrs-shrine",
+      "type": "WEBSITE",
+      "title": "Uganda Martyrs Catholic Shrine, Namugongo",
+      "publisher": "Uganda Martyrs Catholic Shrine",
+      "url": "https://www.ugandamartyrsshrine.org.ug/",
+      "accessedAt": "2026-12-31",
+      "reliabilityNote": "The Catholic Church's own account. Cited only for the years and for the 22 Catholic martyrs."
+    },
+    {
+      "key": "wikipedia-uganda-martyrs",
+      "type": "ENCYCLOPEDIA",
+      "title": "Uganda Martyrs",
+      "authors": ["Wikipedia contributors"],
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/index.php?title=Uganda_Martyrs&oldid=1393023129",
+      "accessedAt": "2026-12-31",
+      "repository": "wikipedia",
+      "licenseNote": "CC BY-SA 4.0. Used as a research input only; no text is copied.",
+      "reliabilityNote": "Community-edited. Cited for the 23 Anglican martyrs and for the disagreement among historians. A scholarly source would be better."
+    },
+    {
+      "key": "wikipedia-mwanga-ii",
+      "type": "ENCYCLOPEDIA",
+      "title": "Mwanga II of Buganda",
+      "authors": ["Wikipedia contributors"],
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/index.php?title=Mwanga_II_of_Buganda&oldid=1384630607",
+      "accessedAt": "2026-12-31",
+      "repository": "wikipedia",
+      "licenseNote": "CC BY-SA 4.0. Used as a research input only; no text is copied.",
+      "reliabilityNote": "Community-edited. Cited for the events of 1897–1903. A scholarly source would be better."
+    },
+    {
+      "key": "wikipedia-daudi-chwa-ii",
+      "type": "ENCYCLOPEDIA",
+      "title": "Daudi Cwa II of Buganda",
+      "authors": ["Wikipedia contributors"],
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/w/index.php?title=Daudi_Cwa_II_of_Buganda&oldid=1376946300",
+      "accessedAt": "2026-12-31",
+      "repository": "wikipedia",
+      "licenseNote": "CC BY-SA 4.0. Used as a research input only; no text is copied.",
+      "reliabilityNote": "Community-edited. Cited only for the succession of Daudi Chwa II as an infant."
     }
   ],
   "sections": [
     {
       "kind": "INTRODUCTION",
-      "body": "Buganda is the kingdom of the Baganda people on the northern shores of Lake Victoria, in what is now Uganda, and its ruler holds the title *kabaka*.[@loc-1990|Uganda Before 1900] For several centuries it competed with Bunyoro for power in the lakes region, and in the nineteenth century it became a meeting point for traders, missionaries and imperial agents from far beyond Africa.[@loc-1990|Long-Distance Trade and Foreign Contact] The kingdom was abolished by Uganda's republican constitution of 1967[@loc-1990|Independence: The Early Years] and restored in 1993.[@wikipedia-buganda|Introduction]"
+      "body": "Buganda is the kingdom of the Baganda people on the northern shores of Lake Victoria, in what is now Uganda, and its ruler holds the title *kabaka*.[@loc-1990|Uganda Before 1900] It was a great rival of Bunyoro for power in the lakes region, and in the nineteenth century it became a meeting point for traders, missionaries and imperial agents from far beyond Africa.[@loc-1990|Long-Distance Trade and Foreign Contact] The kingdom was abolished by Uganda's republican constitution of 1967[@loc-1990|Independence: The Early Years] and restored in 1993.[@wikipedia-buganda|Introduction]"
     },
     {
       "kind": "OVERVIEW",
       "heading": "Origins: two accounts",
-      "body": "The lake shores where Buganda grew up were densely settled by Bantu-speaking farmers, especially after bananas became a staple food around AD 1000.[@loc-1990|Uganda Before 1900]\n\nGanda oral tradition names Kintu as the kingdom's founder and the first of its kings.[@wikipedia-buganda|Origin] The Library of Congress study describes the process differently. In its account the swamp-and-hill country north of the lake had become a refuge for people escaping the rule of Bunyoro, and early in the fifteenth century a group from Bunyoro led by Prince Kimera arrived. Clan chiefs were already struggling to absorb newcomers and a political order above the clans was emerging, and Kimera became the first effective kabaka of this new state.[@loc-1990|Uganda Before 1900] The same study argues that the traditions of earlier, semi-legendary kabakas later served to play down this link with Bunyoro.[@loc-1990|Uganda Before 1900]\n\nHISTORYVERSE presents both accounts rather than choosing between them. Dates for Buganda before the nineteenth century rest largely on oral tradition and should be read as approximate."
+      "body": "The lake shores where Buganda grew up were densely settled by Bantu-speaking farmers, especially after bananas became a staple food around AD 1000.[@loc-1990|Uganda Before 1900]\n\nGanda oral tradition names Kintu as the kingdom's founder and the first of its kings.[@wikipedia-buganda|Origin] The Library of Congress study describes the process differently. In its account the swamp-and-hill country north of the lake had become a refuge for people escaping the rule of Bunyoro, and early in the fifteenth century a group from Bunyoro led by Prince Kimera arrived. Clan chiefs were already struggling to absorb newcomers and a political order above the clans was emerging, and Kimera became the first effective kabaka of this new state.[@loc-1990|Uganda Before 1900] The same study argues that the traditions of earlier, semi-legendary kabakas later served to play down this link with Bunyoro.[@loc-1990|Uganda Before 1900] Ganda tradition gives Kimera a different story. It makes him the grandson of Kabaka Cwa, born in Bunyoro after his father, Prince Kalemeera, was sent there, and later fetched home by the chiefs to rule.[@wrigley-1996|Chapter 2, The story and its making (publisher's summary)]\n\nHISTORYVERSE presents both accounts rather than choosing between them. Dates for Buganda before the nineteenth century rest largely on oral tradition and should be read as approximate."
     },
     {
       "kind": "CULTURE",
       "heading": "How the kingdom worked",
-      "body": "Royal succession followed an unusual rule. A prince belonged to the clan of his mother, not his father, and the kabaka married women from most of the clans. When a kabaka died, clan elders chose his successor from among the eligible princes, so the throne passed between clans instead of staying with one.[@loc-1990|Uganda Before 1900]\n\nThe kabaka appointed the chiefs who governed newly conquered lands. Royal armies and tax collectors moved along purpose-built roads that crossed streams and swamps on bridges, a fleet of outrigger canoes on the lake was commanded by the chief of the Lungfish clan, and drum signals carried messages across the kingdom.[@loc-1990|Uganda Before 1900] Young pages served at the royal court while training to become chiefs.[@loc-1990|Uganda Before 1900]"
+      "body": "Royal succession followed an unusual rule. A prince belonged to the clan of his mother, not his father, and the kabaka married women from most of the clans. When a kabaka died, clan elders chose his successor from among the eligible princes, so the throne passed between clans instead of staying with one.[@loc-1990|Uganda Before 1900]\n\nThe kabaka appointed the chiefs who governed newly conquered lands. Royal armies and tax collectors moved along purpose-built roads that crossed streams and swamps on bridges, a royal fleet of canoes on the lake was commanded by the chief of the Lungfish clan, and drum signals carried messages across the kingdom.[@loc-1990|Uganda Before 1900] Young pages served at the royal court while training to become chiefs.[@loc-1990|Uganda Before 1900]"
     },
     {
       "kind": "CHRONOLOGY",
@@ -89,12 +154,12 @@
     {
       "kind": "CHRONOLOGY",
       "heading": "Trade, faith and war (1840s–1890s)",
-      "body": "Coastal Arab traders from Zanzibar, seeking ivory, had reached Lake Victoria by 1844. One of them, Ahmad bin Ibrahim, introduced the kabaka to imported cloth, guns and gunpowder, and also to Islam.[@loc-1990|Long-Distance Trade and Foreign Contact] By the 1860s caravans were arriving in Buganda in growing numbers.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nEuropean visitors followed. John Hanning Speke passed through Buganda in 1862, and Henry Stanley stayed in 1875. Finding Kabaka Muteesa I apparently receptive to Christianity, Stanley persuaded the Church Missionary Society to send missionaries, who arrived in 1877; French Catholic White Fathers came two years later.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nBy the mid-1880s Protestant, Catholic and Muslim converts all held important positions at court. When the young Kabaka Mwanga II tried to halt the spread of these foreign creeds, armed converts deposed him in 1888, beginning four years of civil war. Muslims at first prevailed and proclaimed an Islamic state, but they were defeated, and the Protestant and Catholic factions then ruled through a kabaka who depended on them.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nIn January 1892 fighting broke out between Protestant and Catholic converts. The British officer Frederick Lugard intervened with a Maxim gun on the side of the pro-British Protestants, and the French Catholic mission was burned.[@loc-1990|Long-Distance Trade and Foreign Contact]"
+      "body": "Coastal Arab traders from Zanzibar, seeking ivory, had reached Lake Victoria by 1844. One of them, Ahmad bin Ibrahim, introduced the kabaka to imported cloth, guns and gunpowder, and also to Islam.[@loc-1990|Long-Distance Trade and Foreign Contact] By the 1860s caravans were arriving in Buganda in growing numbers.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nEuropean visitors followed. John Hanning Speke passed through Buganda in 1862, and Henry Stanley stayed in 1875. Finding Kabaka Muteesa I apparently receptive to Christianity, Stanley persuaded the Church Missionary Society to send missionaries, who arrived in 1877; French Catholic White Fathers came two years later.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nBy the mid-1880s Protestant, Catholic and Muslim converts all held important positions at court.[@loc-1990|Long-Distance Trade and Foreign Contact] Between 1885 and 1887, Christian converts were killed on the orders of Kabaka Mwanga II. The churches remember 22 Catholics and 23 Anglicans among them as the Uganda Martyrs.[@martyrs-shrine|Home page][@wikipedia-uganda-martyrs|Introduction] Historians disagree about the reasons.[@wikipedia-uganda-martyrs] When the young kabaka tried to halt the spread of these foreign creeds, armed converts deposed him in 1888, beginning four years of civil war. Muslims at first prevailed and proclaimed an Islamic state, but they were defeated, and the Protestant and Catholic factions then ruled through a kabaka who depended on them.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nIn January 1892 fighting broke out between Protestant and Catholic converts. The British officer Frederick Lugard intervened with a Maxim gun on the side of the pro-British Protestants, and the French Catholic mission was burned.[@loc-1990|Long-Distance Trade and Foreign Contact]"
     },
     {
       "kind": "CHRONOLOGY",
-      "heading": "Under British rule (1900–1950s)",
-      "body": "Protestant Baganda chiefs allied with the British in the conquest of the surrounding region. In return, Britain negotiated a separate agreement that gave Buganda wide self-government under indirect rule, and awarded it half of the territory taken from Bunyoro, including part of Bunyoro's historic heartland and several Nyoro royal tombs. Buganda grew from ten to twenty counties (*amasaza*), and these \"lost counties\" remained a grievance in Bunyoro.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nThe Buganda Agreement of 1900, negotiated by Commissioner Sir Harry Johnston, kept the kabaka's line and gave the chiefs half of all the land in Buganda as private estates, which became known as *mailo* land. It also imposed a tax on huts and guns, with the chiefs as collectors.[@loc-1990|The Colonial Era] Baganda agents were then sent to administer neighbouring areas for the British; in Bunyoro, a 1907 uprising known as *nyangire* (\"refusing\") forced their withdrawal.[@loc-1990|The Colonial Era]\n\nCotton grown on the new estates made Buganda prosperous compared with the rest of the protectorate, and schools such as Mengo High School and King's College Budo trained a new generation.[@loc-1990|The Colonial Era] The long-serving chief minister, Sir Apolo Kagwa, resigned in 1926, while Kabaka Daudi Chwa II remained a figurehead under indirect rule.[@loc-1990|The Colonial Era]"
+      "heading": "Under British rule (1894–1950s)",
+      "body": "Britain established the Uganda Protectorate, centred on Buganda, in 1894.[@loc-1990|Eastern Lacustrine Bantu] In July 1897 Mwanga II went to war against the British and was defeated. They deposed him, and in 1899 he was exiled to the Seychelles, where he died in 1903.[@wikipedia-mwanga-ii|Final years] His infant son became Kabaka Daudi Chwa II.[@wikipedia-daudi-chwa-ii|Introduction]\n\nProtestant Baganda chiefs allied with the British in the conquest of the surrounding region. In return, Britain awarded Buganda half of the territory taken from Bunyoro, including part of Bunyoro's historic heartland and several Nyoro royal tombs. Buganda grew from ten to twenty counties (*amasaza*), and these \"lost counties\" remained a grievance in Bunyoro.[@loc-1990|Long-Distance Trade and Foreign Contact]\n\nThe Buganda Agreement of 1900, negotiated by Commissioner Sir Harry Johnston, gave Buganda wide self-government under indirect rule and kept the kabaka's line.[@loc-1990|Long-Distance Trade and Foreign Contact][@loc-1990|The Colonial Era] It divided the land. About half became Crown land, and about 8,000 square miles were shared among the kabaka, the royal family, ministers and chiefs as private estates, which became known as *mailo* land.[@kawa-1900-agreement] It also imposed a tax on huts and guns, with the chiefs as collectors.[@loc-1990|The Colonial Era] Baganda agents were then sent to administer neighbouring areas for the British; in Bunyoro, a 1907 uprising known as *nyangire* (\"refusing\") forced their withdrawal.[@loc-1990|The Colonial Era]\n\nCotton grown on the new estates made Buganda prosperous compared with the rest of the protectorate, and schools such as Mengo High School and King's College Budo trained a new generation.[@loc-1990|The Colonial Era] The long-serving chief minister, Sir Apolo Kagwa, resigned in 1926, while Kabaka Daudi Chwa II remained a figurehead under indirect rule.[@loc-1990|The Colonial Era]"
     },
     {
       "kind": "CHRONOLOGY",
@@ -149,9 +214,9 @@
       "cite": [{ "source": "loc-1990", "locator": "Long-Distance Trade and Foreign Contact" }]
     },
     {
-      "statement": "The Buganda Agreement gives the chiefs half the land as private mailo estates.",
+      "statement": "The Buganda Agreement divides the land between the Crown and the kabaka, royal family, ministers and chiefs.",
       "date": { "year": 1900, "precision": "year" },
-      "cite": [{ "source": "loc-1990", "locator": "The Colonial Era" }]
+      "cite": [{ "source": "kawa-1900-agreement" }]
     },
     {
       "statement": "Chief minister Sir Apolo Kagwa resigns.",
