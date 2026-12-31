@@ -253,7 +253,7 @@ async function ArticleVideo({ articleId }: { articleId: string }) {
   const video = await publishedVideoForArticle(getDb(), articleId);
   if (!video) {
     return (
-      <EmptyState icon={Film} title="No documentary yet">
+      <EmptyState level="h3" icon={Film} title="No documentary yet">
         A documentary for this article will appear here once it has been produced, reviewed and
         published.
       </EmptyState>

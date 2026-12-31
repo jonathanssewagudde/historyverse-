@@ -201,6 +201,7 @@ export default function HomePage() {
         action={{ title: "All documentaries", href: "/documentaries", milestone: 12 }}
       >
         <LatestDocumentaries
+          level="h3"
           limit={3}
           empty="The first HISTORYVERSE documentary, on the Buganda Kingdom, is planned. Documentaries appear here only after editorial review and approval, with their sources and image licences credited."
         />

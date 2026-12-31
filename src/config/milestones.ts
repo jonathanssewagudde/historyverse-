@@ -97,14 +97,15 @@ export const milestones: Milestone[] = [
   {
     number: 14,
     title: "AI Assistant and Global Features",
-    status: "in_review",
+    status: "complete",
     summary:
       "Ask History from cited passages, Today in History, bookmarks, collections, notifications, quizzes, listening, nine interface languages.",
   },
   {
     number: 15,
     title: "Testing, Optimization, Launch",
-    status: "planned",
-    summary: "Security, performance, accessibility, SEO, deployment, end-to-end testing.",
+    status: "in_review",
+    summary:
+      "Security review, private analytics, search-engine data, accessibility, production containers, backups, end-to-end testing.",
   },
 ];

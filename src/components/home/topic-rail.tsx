@@ -17,7 +17,7 @@ export function TopicRail({
   return (
     <div
       role="region"
-      aria-label={label}
+      aria-label={`${label}: subjects`}
       tabIndex={0}
       className="-mx-4 overflow-x-auto px-4 pb-2 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mx-0 sm:overflow-visible sm:px-0"
     >

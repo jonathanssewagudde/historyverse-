@@ -59,7 +59,7 @@ describe("navigation", () => {
     ]);
     expect(isRouteAvailable("/")).toBe(true);
     expect(isRouteAvailable("/countries")).toBe(true);
-    expect(isRouteAvailable("/presidents")).toBe(false);
+    expect(isRouteAvailable("/not-built")).toBe(false);
     expect(isRouteAvailable("/search?q=uganda")).toBe(true);
     expect(isRouteAvailable("/#search")).toBe(true);
   });

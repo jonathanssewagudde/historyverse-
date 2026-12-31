@@ -1,0 +1,151 @@
+# The whole platform on one server. See DEPLOYMENT.md, "One server with Docker".
+#   docker compose --env-file .env.production -f docker-compose.production.yml up -d --build
+name: historyverse
+
+x-app: &app
+  image: historyverse:latest
+  restart: unless-stopped
+  env_file: .env.production
+  environment: &app-env
+    NODE_ENV: production
+    DATABASE_URL: postgresql://historyverse:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/historyverse
+    REDIS_URL: redis://redis:6379
+    AUTH_URL: ${NEXT_PUBLIC_SITE_URL:?Set NEXT_PUBLIC_SITE_URL}
+    STORAGE_LOCAL_DIR: /data/storage
+  volumes:
+    - storage:/data/storage
+  logging: &logging
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  # Public entry point. Gets and renews the https certificate for SITE_DOMAIN by itself.
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web: { condition: service_healthy }
+    logging: *logging
+
+  web:
+    <<: *app
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+        MAP_STYLE_URL: ${MAP_STYLE_URL:-}
+        MAP_SOURCES: ${MAP_SOURCES:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+
+  # Research, drafting, narration, rendering and uploads.
+  worker:
+    <<: *app
+    command: ["node_modules/.bin/tsx", "--conditions=react-server", "scripts/worker.ts"]
+    # Time to finish a step before an update stops it; interrupted jobs are queued again.
+    stop_grace_period: 2m
+    depends_on:
+      web: { condition: service_healthy }
+
+  # Publishes scheduled articles, checks YouTube, and deletes expired data every five minutes.
+  scheduler:
+    <<: *app
+    command: ["node", "scripts/scheduler.mjs"]
+    environment:
+      SCHEDULER_TARGET: http://web:3000/api/cron/publish
+      CRON_SECRET: ${CRON_SECRET:?Set CRON_SECRET}
+    volumes: []
+    depends_on:
+      web: { condition: service_healthy }
+
+  # Runs once per start: applies new migrations and adds missing reference data.
+  migrate:
+    <<: *app
+    restart: "no"
+    command:
+      [
+        "sh",
+        "-c",
+        "node_modules/.bin/prisma migrate deploy && node_modules/.bin/tsx prisma/seed.ts",
+      ]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Nightly copy of the database and uploaded files, kept for BACKUP_KEEP_DAYS.
+  backup:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://historyverse:${POSTGRES_PASSWORD}@postgres:5432/historyverse
+      STORAGE_LOCAL_DIR: /data/storage
+      BACKUP_DIR: /backups
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    entrypoint:
+      ["bash", "-c", "while true; do bash /scripts/backup.sh || true; sleep 86400 & wait $$!; done"]
+    volumes:
+      - ./scripts/backup.sh:/scripts/backup.sh:ro
+      - ./scripts/restore.sh:/scripts/restore.sh:ro
+      - storage:/data/storage:ro
+      - ${BACKUP_PATH:-./backups}:/backups
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    logging: *logging
+
+  # Neither the database nor Redis is reachable from outside this network.
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: historyverse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: historyverse
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U historyverse"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+volumes:
+  postgres-data:
+  redis-data:
+  storage:
+  caddy-data:
+  caddy-config:

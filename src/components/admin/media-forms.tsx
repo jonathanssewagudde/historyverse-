@@ -141,9 +141,9 @@ export function MediaCard({
         </p>
       </div>
       <div className="min-w-0 flex-1 space-y-3">
-        <h3 id={`${id}-title`} className="text-lg font-bold">
+        <h2 id={`${id}-title`} className="text-lg font-bold">
           {asset.title}
-        </h3>
+        </h2>
         <p className="text-sm text-muted-foreground">
           {asset.sourceUrl ? (
             <a

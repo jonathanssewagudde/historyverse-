@@ -56,3 +56,6 @@ docs-shots/
 
 # MapLibre worker, copied from node_modules before each build
 /public/map/vendor
+
+# local backups
+/backups

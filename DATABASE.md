@@ -92,7 +92,7 @@ The compose file also creates `historyverse_test`, which integration and e2e tes
 ## Production notes
 
 - Use a least-privilege application role. A privileged role must create the `pg_trgm` and `vector` extensions once, before `pnpm db:deploy`.
-- Enable automated backups and test a restore before launch (Milestone 15 checklist).
+- Backups and restores: see DEPLOYMENT.md.
 
 ## Assistant and readers (Milestone 14)
 
@@ -101,3 +101,9 @@ The compose file also creates `historyverse_test`, which integration and e2e tes
 - `notifications`: in-app messages per reader, deleted with the account.
 - `users.keepReadingHistory`: false by default. Nothing is written to `reading_history` while it is false, and turning it off deletes what was kept.
 - `bookmarks`, `collections`, `collection_items`, `category_follows` (from Milestone 3) are now in use.
+
+## Analytics (Milestone 15)
+
+- `daily_counts`: one total per day, kind (`VIEW`, `REFERRER`, `SEARCH`, `SEARCH_EMPTY`, `ASK`, `ERROR`) and key. It has no visitor, session, address or device. At most 2,000 different keys per kind and day.
+- `POST /api/cron/publish` also deletes totals older than 400 days, searches used fewer than three times after 30 days, expired sessions and verifications, and old rate-limit rows.
+- New `user.registered`, `session.created` and `user.deleted` audit entries hold only the account id. Entries written before 0.15.0 may contain a reader's email address, network address and browser name; the log cannot be edited.

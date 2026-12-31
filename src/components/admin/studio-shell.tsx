@@ -18,15 +18,12 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-full flex-1 flex-col">
       <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-xl">
         <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
-          <Link
-            href="/admin"
-            aria-label="AI Studio home"
-            className="flex items-center gap-2 rounded-full"
-          >
+          <Link href="/admin" className="flex items-center gap-2 rounded-full">
             <Wordmark />
             <span className="rounded-full bg-lime px-2 py-0.5 font-mono text-[0.65rem] font-medium text-lime-foreground">
               studio
             </span>
+            <span className="sr-only"> home</span>
           </Link>
           <div className="ml-auto flex items-center gap-1">
             <Link

@@ -95,6 +95,8 @@ export default function PrivacyPage() {
           Documentaries play from YouTube. Nothing is loaded from there until you press play; after
           that, Google&apos;s privacy policy applies. If you use &ldquo;Continue with Google&rdquo;,
           Google learns that you signed in here. The map may load its background from a map service.
+          &ldquo;Listen&rdquo; uses your browser&apos;s own voices; some browsers send the article
+          text to their maker to speak it.
         </p>
       </section>
 
