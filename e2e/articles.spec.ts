@@ -330,9 +330,12 @@ test("search engines, the homepage and share previews get the published article"
 
   await page.goto("/kingdoms/buganda");
   await expect(page.getByRole("article")).toBeVisible();
-  const data = await page
-    .locator('script[type="application/ld+json"]')
-    .evaluateAll((all) => all.flatMap((s) => JSON.parse(s.textContent!)));
+  // The server sends one block; while a page streams in, the browser briefly holds two copies.
+  const html = await (await page.request.get("/kingdoms/buganda")).text();
+  expect(html.split('<script type="application/ld+json">').length - 1).toBe(1);
+  const blocks = page.locator('script[type="application/ld+json"]');
+  await expect(blocks).toHaveCount(1);
+  const data = await blocks.evaluateAll((all) => all.flatMap((s) => JSON.parse(s.textContent!)));
   expect(data.map((d) => d["@type"])).toEqual(["Article", "BreadcrumbList"]);
   expect(data[0].citation.length).toBeGreaterThan(3);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(

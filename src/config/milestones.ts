@@ -104,7 +104,7 @@ export const milestones: Milestone[] = [
   {
     number: 15,
     title: "Testing, Optimization, Launch",
-    status: "in_review",
+    status: "complete",
     summary:
       "Security review, private analytics, search-engine data, accessibility, production containers, backups, end-to-end testing.",
   },
