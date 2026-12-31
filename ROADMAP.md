@@ -3,23 +3,23 @@
 Each milestone is implemented, tested, documented and **reviewed by the project owner before the next begins**.
 The milestone list in `src/config/milestones.ts` mirrors this file.
 
-| #   | Milestone                                  | Status                       |
-| --- | ------------------------------------------ | ---------------------------- |
-| 1   | Project Foundation                         | ✅ Complete                  |
-| 2   | Homepage and Design System                 | ✅ Complete                  |
-| 3   | Database and Authentication                | ✅ Complete                  |
-| 4   | Historical Data Integration                | ✅ Complete                  |
-| 5   | Historical Article System                  | ✅ Complete                  |
-| 6   | Historical Search Engine                   | ✅ Complete                  |
-| 7   | Administrator CMS                          | ✅ Complete                  |
-| 8   | AI Historical Research Engine              | ✅ Complete                  |
-| 9   | Image and AI Reconstruction Studio         | ✅ Complete                  |
-| 10  | Documentary Scripts and Narration          | ✅ Complete                  |
-| 11  | Documentary Video Production Studio        | ✅ Complete                  |
-| 12  | YouTube Integration                        | ✅ Complete                  |
-| 13  | Maps, Timelines and Family Trees           | ✅ Complete                  |
-| 14  | AI Assistant and Global Features           | ✅ Complete                  |
-| 15  | Testing, Optimization and Launch Readiness | 🔍 Complete, awaiting review |
+| #   | Milestone                                  | Status      |
+| --- | ------------------------------------------ | ----------- |
+| 1   | Project Foundation                         | ✅ Complete |
+| 2   | Homepage and Design System                 | ✅ Complete |
+| 3   | Database and Authentication                | ✅ Complete |
+| 4   | Historical Data Integration                | ✅ Complete |
+| 5   | Historical Article System                  | ✅ Complete |
+| 6   | Historical Search Engine                   | ✅ Complete |
+| 7   | Administrator CMS                          | ✅ Complete |
+| 8   | AI Historical Research Engine              | ✅ Complete |
+| 9   | Image and AI Reconstruction Studio         | ✅ Complete |
+| 10  | Documentary Scripts and Narration          | ✅ Complete |
+| 11  | Documentary Video Production Studio        | ✅ Complete |
+| 12  | YouTube Integration                        | ✅ Complete |
+| 13  | Maps, Timelines and Family Trees           | ✅ Complete |
+| 14  | AI Assistant and Global Features           | ✅ Complete |
+| 15  | Testing, Optimization and Launch Readiness | ✅ Complete |
 
 ## Milestone 1: Project Foundation ✅
 
@@ -387,7 +387,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 - Translated articles: they need a translation and review workflow per language. The data model has a place for them.
 - Fully mirrored right-to-left layout for Arabic, email notifications.
 
-## Milestone 15: Testing, Optimization, Launch 🔍 (in review)
+## Milestone 15: Testing, Optimization, Launch ✅
 
 ### Delivered
 

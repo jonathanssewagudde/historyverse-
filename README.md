@@ -7,7 +7,7 @@ HISTORYVERSE is an AI-assisted historical knowledge platform made of two applica
 - **Public platform:** a sourced historical encyclopedia with articles, archival media, maps, timelines, family trees, documentaries and a grounded AI history assistant.
 - **HISTORYVERSE AI Studio** (`/admin`): a private studio for research, article editing, media licensing, documentary scripting, narration, video rendering and YouTube publishing.
 
-> **Status:** Milestones 1–14 are complete. Milestone 15 (Testing, Optimization, Launch), the last one, is awaiting review. See [ROADMAP.md](./ROADMAP.md).
+> **Status:** All 15 milestones are complete. The site has not been deployed yet; the steps left for the owner are in ROADMAP.md, "Before opening to the public". See [ROADMAP.md](./ROADMAP.md).
 > No historical content is published yet: the first article (Buganda) waits for the owner's approval.
 
 ## Requirements
