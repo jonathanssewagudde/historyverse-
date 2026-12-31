@@ -3,6 +3,7 @@ import "server-only";
 import type { CorrectionStatus, PrismaClient } from "@/generated/prisma/client";
 import { hasPermission, type Role } from "@/lib/auth/roles";
 import { recordAudit } from "@/server/audit";
+import { notifyCorrectionResolved } from "@/server/readers/notifications";
 
 type Actor = { id: string; email?: string | null; role: Role };
 
@@ -76,9 +77,12 @@ export async function resolveCorrection(
   if (!report) throw new ReviewAdminError("Report not found.");
   if (report.status !== "OPEN")
     throw new ReviewAdminError("This report has already been resolved.");
-  await db.correctionRequest.update({
-    where: { id },
-    data: { status, resolution: note, resolvedAt: new Date() },
+  await db.$transaction(async (tx) => {
+    const { userId, articleId } = await tx.correctionRequest.update({
+      where: { id },
+      data: { status, resolution: note, resolvedAt: new Date() },
+    });
+    if (userId) await notifyCorrectionResolved(tx, { userId, articleId, status, note });
   });
   await recordAudit({
     action: "correction.resolved",

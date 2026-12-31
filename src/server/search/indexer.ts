@@ -2,6 +2,7 @@ import "server-only";
 
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { articlePath } from "@/lib/content/paths";
+import { splitPassages } from "@/lib/search/passages";
 import { plainText } from "@/lib/search/text";
 import { formatDateRow } from "@/server/history/date-row";
 
@@ -20,7 +21,10 @@ export async function indexArticle(db: Db, articleId: string): Promise<"indexed"
   const article = await db.article.findUnique({
     where: { id: articleId },
     include: {
-      sections: { orderBy: { position: "asc" } },
+      sections: {
+        orderBy: { position: "asc" },
+        include: { citations: { include: { source: { select: { title: true, url: true } } } } },
+      },
       primaryEntity: {
         include: {
           aliases: true,
@@ -53,6 +57,7 @@ export async function indexArticle(db: Db, articleId: string): Promise<"indexed"
     !PUBLIC.includes(article.status as never)
   ) {
     await db.searchDocument.deleteMany({ where: { articleId } });
+    await db.searchPassage.deleteMany({ where: { articleId } });
     return "removed";
   }
 
@@ -129,6 +134,41 @@ export async function indexArticle(db: Db, articleId: string): Promise<"indexed"
        SET "searchVector" = hv_search_vector("title", "names", "subtitle", "summary", "body"),
            "matchText" = lower(hv_unaccent("title" || ' ' || array_to_string("names", ' ')))
      WHERE "id" = ${doc.id}`;
+
+  // Passages are replaced as a whole, so Ask History never quotes text that was edited away.
+  await db.searchPassage.deleteMany({ where: { articleId } });
+  await db.searchPassage.createMany({
+    data: splitPassages(
+      article.sections
+        .filter((s) => s.kind !== "FURTHER_READING")
+        .map((s) => ({
+          id: s.kind === "INTRODUCTION" ? null : s.id,
+          heading: s.heading,
+          body: s.body,
+          sources: s.citations.map((c) => ({
+            marker: c.position,
+            title: c.source.title,
+            url: c.source.url,
+            locator: c.locator,
+          })),
+        })),
+    ).map((p, position) => ({
+      articleId,
+      position,
+      sectionId: p.sectionId,
+      title: article.title,
+      heading: p.heading,
+      path,
+      body: p.body,
+      sources: p.sources as unknown as Prisma.InputJsonValue,
+    })),
+  });
+  await db.$executeRaw`
+    UPDATE "search_passages"
+       SET "searchVector" =
+             setweight(to_tsvector('english', hv_unaccent("title" || ' ' || coalesce("heading", ''))), 'A')
+             || to_tsvector('english', hv_unaccent("body"))
+     WHERE "articleId" = ${articleId}`;
   return "indexed";
 }
 

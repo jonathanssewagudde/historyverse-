@@ -51,6 +51,8 @@ model Article {
   tags           Tag[]
   relatedFrom    Article[]            @relation("RelatedArticles")
   relatedTo      Article[]            @relation("RelatedArticles")
+  notifications Notification[]
+  passages SearchPassage[]
   bookmarks      Bookmark[]
   readingHistory ReadingHistory[]
   reviews        EditorialReview[]

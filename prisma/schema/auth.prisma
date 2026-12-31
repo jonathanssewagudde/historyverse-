@@ -26,7 +26,10 @@ model User {
 
   sessions            Session[]
   accounts            Account[]
+  /// Reading history is kept only after the reader switches it on.
+  keepReadingHistory  Boolean              @default(false)
   bookmarks           Bookmark[]
+  notifications       Notification[]
   readingHistory      ReadingHistory[]
   collections         Collection[]
   categoryFollows     CategoryFollow[]

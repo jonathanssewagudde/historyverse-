@@ -3,8 +3,14 @@ import "server-only";
 import type { EntityKind, Prisma, PrismaClient } from "@/generated/prisma/client";
 import { articlePath } from "@/lib/content/paths";
 import type { MultiPolygon } from "@/lib/geo/boundary";
-import { chronologicalSortKey, yearSpan } from "@/lib/history/dates";
+import {
+  chronologicalSortKey,
+  formatHistoricalDate,
+  fromAstronomicalYear,
+  yearSpan,
+} from "@/lib/history/dates";
 import { layoutFamilyTree, type TreeLink, type TreeLayout } from "@/lib/history/family-tree";
+import type { QuizFact } from "@/lib/quiz/build";
 import { formatDateRow, formatDateRowRange, fromDateRow } from "./date-row";
 
 /**
@@ -319,6 +325,153 @@ export async function getTimeline(
     items: items
       .filter((i) => kinds.has(i.kind))
       .sort((a, b) => a.sortKey - b.sortKey || a.title.localeCompare(b.title)),
+  };
+}
+
+// ------------------------------------------------------------------------ today in history
+
+export interface DayEntry {
+  id: string;
+  title: string;
+  when: string;
+  certainty: string | null;
+  href: string | null;
+  sources: Evidence[];
+}
+
+/**
+ * What happened on a day of the year. Only dates known to the exact day count: an event known to
+ * its year or month is never placed on a day. The same rules as the timeline apply.
+ */
+export async function getOnThisDay(
+  db: PrismaClient,
+  month: number,
+  day: number,
+): Promise<DayEntry[]> {
+  const onDay = { precision: "DAY" as const, month, day };
+  const [claims, terms] = await Promise.all([
+    db.historicalClaim.findMany({
+      where: {
+        ...verified,
+        date: onDay,
+        OR: [
+          {
+            property: { in: [...LIFE, ...STATE, "P585", "event-date"] },
+            entity: { deletedAt: null },
+          },
+          {
+            property: "key-date",
+            article: { status: { in: [...PUBLIC_ARTICLE] }, deletedAt: null },
+          },
+        ],
+      },
+      include: {
+        ...evidenceInclude,
+        article: { select: { slug: true, template: true } },
+        entity: {
+          select: { name: true, person: personForLiving, articlesPrimary: entityArticle },
+        },
+      },
+      take: 200,
+    }),
+    db.leadershipTerm.findMany({
+      where: { claim: verified, OR: [{ startDate: onDay }, { endDate: onDay }] },
+      include: {
+        startDate: true,
+        endDate: true,
+        office: { select: { name: true, jurisdictionId: true } },
+        claim: { include: evidenceInclude },
+        person: {
+          select: {
+            ...personForLiving.select,
+            entity: {
+              select: {
+                ...personForLiving.select.entity.select,
+                name: true,
+                articlesPrimary: entityArticle,
+              },
+            },
+          },
+        },
+      },
+      take: 200,
+    }),
+  ]);
+
+  const VERB: Record<string, string> = {
+    P569: " is born",
+    P570: " dies",
+    P571: " is established",
+    P576: " comes to an end",
+  };
+  const entries: (DayEntry & { sortKey: number })[] = [];
+  for (const c of claims) {
+    const isLife = LIFE.includes(c.property ?? "");
+    if (isLife && (!c.entity?.person || mayBeLiving(c.entity.person))) continue;
+    entries.push({
+      id: c.id,
+      title:
+        c.property === "key-date" ? c.statement : `${c.entity!.name}${VERB[c.property!] ?? ""}`,
+      when: formatDateRow(c.date)!,
+      certainty: c.disputeGroup ? certaintyLabel.DISPUTED! : (certaintyLabel[c.certainty] ?? null),
+      href: c.article
+        ? articlePath(c.article.template, c.article.slug)
+        : hrefOf(c.entity!.articlesPrimary),
+      sources: toEvidence(c.citations),
+      sortKey: chronologicalSortKey(fromDateRow(c.date!)),
+    });
+  }
+  for (const t of terms) {
+    if (!t.office.jurisdictionId && mayBeLiving(t.person)) continue;
+    for (const [date, what] of [
+      [t.startDate, "takes office as"],
+      [t.endDate, "leaves office as"],
+    ] as const) {
+      if (!date || date.precision !== "DAY" || date.month !== month || date.day !== day) continue;
+      entries.push({
+        id: `${t.id}-${what}`,
+        title: `${t.person.entity.name} ${what} ${t.office.name}`,
+        when: formatDateRow(date)!,
+        certainty: certaintyLabel[t.certainty] ?? null,
+        href: hrefOf(t.person.entity.articlesPrimary),
+        sources: toEvidence(t.claim!.citations),
+        sortKey: chronologicalSortKey(fromDateRow(date)),
+      });
+    }
+  }
+  return entries
+    .sort((a, b) => a.sortKey - b.sortKey || a.title.localeCompare(b.title))
+    .map(({ sortKey: _sortKey, ...entry }) => entry);
+}
+
+/** Facts a quiz can ask about: one exact year or finer, firmly documented, with a source. */
+export async function getQuizFacts(
+  db: PrismaClient,
+  about?: string,
+): Promise<{ about: string | null; facts: QuizFact[] }> {
+  const timeline = await getTimeline(db, { about });
+  return {
+    about: timeline.about,
+    facts: timeline.items
+      .filter(
+        (i) =>
+          i.kind !== "reign" &&
+          i.from === i.to &&
+          !i.certainty &&
+          !/^(c\.|before|after)/.test(i.when),
+      )
+      .map((i) => ({
+        id: i.id,
+        statement: i.title,
+        when: i.when,
+        year: i.from,
+        yearLabel: formatHistoricalDate({
+          year: fromAstronomicalYear(i.from),
+          precision: "year",
+        }),
+        href: i.href,
+        source: i.sources[0]?.title ?? null,
+      })),
   };
 }
 

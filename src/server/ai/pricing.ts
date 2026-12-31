@@ -16,8 +16,10 @@ export interface Price {
  */
 const CLAUDE_PRICES: Record<string, { input: number; output: number }> = {
   "claude-fable-5-2": { input: 8, output: 40 },
+  "claude-opus-5-6": { input: 4, output: 20 },
   "claude-opus-5-5": { input: 4, output: 20 },
   "claude-opus-5": { input: 5, output: 25 },
+  "claude-sonnet-5-6": { input: 2, output: 10 },
   "claude-sonnet-5-5": { input: 2, output: 10 },
   "claude-sonnet-5": { input: 2, output: 10 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },

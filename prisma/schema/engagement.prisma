@@ -73,3 +73,39 @@ model CategoryFollow {
   @@id([userId, categoryId])
   @@map("category_follows")
 }
+
+enum NotificationType {
+  NEW_ARTICLE
+  CORRECTION_RESOLVED
+}
+
+/// In-app messages for one reader. No email is sent.
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String?
+  articleId String?
+  article   Article?         @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+/// Money used by Ask History, one row per paid answer. Questions are never stored.
+/// A row is reserved at the highest possible cost before the model is called.
+model AssistantUsage {
+  id          String    @id @default(cuid())
+  model       String
+  estimateUsd Decimal   @db.Decimal(10, 6)
+  actualUsd   Decimal?  @db.Decimal(10, 6)
+  settledAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([createdAt])
+  @@map("assistant_usage")
+}

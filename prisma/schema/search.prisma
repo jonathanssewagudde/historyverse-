@@ -2,6 +2,28 @@
 // an article is unpublished, so search can only ever surface reviewed content.
 // The weighted tsvector and the trigram index are maintained in SQL (see DATABASE.md).
 
+/// One citable passage of a published article: what Ask History retrieves, quotes and cites.
+/// Written and removed together with the article's SearchDocument.
+model SearchPassage {
+  id           String  @id @default(cuid())
+  articleId    String
+  article      Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  /// Section anchor on the article page; null for the introduction.
+  sectionId    String?
+  position     Int
+  title        String
+  heading      String?
+  path         String
+  body         String
+  /// Sources this passage cites: [{ title, url, locator }].
+  sources      Json    @default("[]")
+  searchVector Unsupported("tsvector")?
+
+  @@unique([articleId, position])
+  @@index([searchVector], type: Gin, map: "search_passages_vector_idx")
+  @@map("search_passages")
+}
+
 model SearchDocument {
   id          String          @id @default(cuid())
   articleId   String          @unique
