@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 
 import { UserMenu } from "@/components/auth/user-menu";
+import { LanguageMenu } from "@/components/i18n/language-menu";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { NavLink } from "@/components/site/nav-link";
 import { Wordmark } from "@/components/site/wordmark";
@@ -17,13 +18,13 @@ export function SiteHeader() {
         <Link href="/" aria-label="HISTORYVERSE home" className="shrink-0 rounded-full">
           <Wordmark />
         </Link>
-        <nav aria-label="Primary" className="ml-4 hidden lg:block">
+        <nav aria-label="Primary" className="ml-2 hidden xl:block">
           <ul className="flex items-center gap-0.5">
             {primaryNav.map((item) => (
               <li key={item.href}>
                 <NavLink
                   item={item}
-                  className="rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  className="rounded-full px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 />
               </li>
             ))}
@@ -35,6 +36,7 @@ export function SiteHeader() {
               <Search className="size-5" />
             </Link>
           </Button>
+          <LanguageMenu />
           <ThemeToggle />
           <UserMenu />
           <MobileNav />

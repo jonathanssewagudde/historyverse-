@@ -2,6 +2,31 @@
 
 All notable changes to HISTORYVERSE are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.14.0] - 2026-12-31: Milestone 14, AI Assistant and Global Features
+
+### Added
+
+- Ask History (`/ask-history`): answers only from published articles and verified facts. Without a language model it quotes the matching passages word for word, with their sources. With one, it writes a short answer in which every sentence names its passages; sentences with a number or name the passages do not contain are removed. If nothing covers the question, it says so
+- Today in History (`/today-in-history` and the homepage): verified events whose exact day is known, for today or any day
+- Your library (`/bookmarks`): saved articles, private collections, followed topics, and a reading history that is off until the reader turns it on
+- Collections (`/collections`): an editor can make their own collections public
+- Notifications (`/notifications`): a new article in a followed topic, and the outcome of an error report. In the app only; no email
+- Quiz (`/quiz`): questions built from verified dates, with the source shown after each answer
+- Listen: articles read aloud by the browser's own voice, with pause, stop and speed
+- Menus and buttons in French, Spanish, Arabic, Portuguese, Swahili, German, Chinese and Hindi, translated by AI and marked as unchecked. Articles stay in English
+- `ASSISTANT_DAILY_BUDGET_USD` (default 0): a paid model is never called for readers' questions without it
+- Prices for Claude Opus 5.6 and Claude Sonnet 5.6
+
+### Changed
+
+- The full menu shows from 1280 px; narrower screens use the menu button, so that every language fits
+
+### Fixed
+
+- "Recently Published Stories" on the homepage lists published articles; it always said that nothing was published
+- Links to a section of an article scroll to it when opened from another page
+- "Not found" inside the public pages no longer shows the header and footer twice
+
 ## [0.13.0] - 2026-12-30: Milestone 13, Maps, Timelines and Family Trees
 
 ### Added

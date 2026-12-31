@@ -64,7 +64,12 @@ test.describe("homepage", () => {
       .locator("a[href]")
       .evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
     for (const href of hrefs) {
-      expect(href.startsWith("#") || isRouteAvailable(href), `unexpected link: ${href}`).toBe(true);
+      // Published articles are listed too, when another test has just published one.
+      const known =
+        href.startsWith("#") ||
+        isRouteAvailable(href) ||
+        /^\/(kingdoms|countries|people)\/[^/]+$/.test(href);
+      expect(known, `unexpected link: ${href}`).toBe(true);
     }
   });
 
@@ -107,16 +112,14 @@ test.describe("homepage", () => {
 test.describe("mobile navigation", () => {
   test.skip(({ isMobile }) => !isMobile, "mobile only");
 
-  test("menu opens, lists sections with their milestones, and closes with Escape", async ({
-    page,
-  }) => {
+  test("menu opens, lists every section, and closes with Escape", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("navigation", { name: "Primary" })).toBeHidden();
     await page.getByRole("button", { name: "Open menu" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText("Countries")).toBeVisible();
-    await expect(dialog.getByText("soon · M14").first()).toBeVisible();
+    await expect(dialog.getByRole("link", { name: /Ask History/ })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();

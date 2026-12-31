@@ -354,6 +354,185 @@ for (const theme of ["dark", "light"] as const) {
   });
 }
 
+test("Ask History quotes the published article and links to the section", async ({ page }) => {
+  await page.goto("/ask-history");
+  const main = page.locator("#main");
+  await main.getByLabel("Your question").fill("Who founded Buganda?");
+  await main.getByRole("button", { name: "Ask" }).click();
+  // No model is configured, so nothing may be presented as a written answer.
+  await expect(main.getByText("no AI wrote an answer")).toBeVisible();
+  await expect(main.getByText("written by AI")).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+  await main
+    .getByRole("link", { name: /Origins: two accounts$/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/kingdoms\/buganda#s-/);
+  await expect(page.getByRole("heading", { name: "Origins: two accounts" })).toBeInViewport();
+});
+
+test("verified dates reach Today in History and the quiz", async ({ page }) => {
+  await page.goto("/today-in-history?date=10-09");
+  const main = page.locator("#main");
+  const event = main.getByRole("listitem").filter({ hasText: "9 October 1963" });
+  await expect(event.first()).toBeVisible();
+  await expect(event.getByText(/^Source:/).first()).toBeVisible();
+
+  await page.goto("/kingdoms/buganda");
+  await page.getByRole("link", { name: "Take the quiz" }).click();
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Quiz: Buganda");
+  const total = Number(/of (\d+)/.exec((await main.getByText(/question 1 of/).textContent())!)![1]);
+  for (let i = 0; i < total; i++) {
+    await expect(main.getByText(`question ${i + 1} of ${total}`)).toBeVisible();
+    await expect(main.getByRole("button", { name: "Check answer" })).toBeDisabled();
+    await main.getByRole("radio").first().check();
+    await main.getByRole("button", { name: "Check answer" }).click();
+    await expect(main.getByRole("status")).toContainText(/Correct|Not quite/);
+    await expect(main.getByRole("status")).toContainText("Source:");
+    await main.getByRole("button", { name: /Next question|See your score/ }).click();
+  }
+  await expect(main.getByRole("heading", { level: 2 })).toHaveText(
+    new RegExp(`^\\d+ of ${total}$`),
+  );
+});
+
+test("Listen reads the article text without citation numbers, and can pause and stop", async ({
+  page,
+}) => {
+  // A stand-in for the browser's speech engine, which has no voices in the test browser.
+  await page.addInitScript(() => {
+    const spoken: { text: string; rate: number }[] = [];
+    let current: SpeechSynthesisUtterance | null = null;
+    Object.assign(window, {
+      spoken,
+      finishPiece: () => current?.onend?.(new Event("end") as SpeechSynthesisEvent),
+    });
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        getVoices: () => [],
+        cancel: () => (current = null),
+        speak: (u: SpeechSynthesisUtterance) => {
+          current = u;
+          spoken.push({ text: u.text, rate: u.rate });
+        },
+      },
+    });
+  });
+  await page.goto("/kingdoms/buganda");
+  const spoken = () =>
+    page.evaluate(() => (window as unknown as { spoken: { text: string; rate: number }[] }).spoken);
+  const finish = () =>
+    page.evaluate(() => (window as unknown as { finishPiece: () => void }).finishPiece());
+  await page.getByRole("button", { name: "Listen" }).click();
+  await expect(page.getByText("not a human narrator")).toBeVisible();
+  for (let i = 0; i < 12; i++) await finish();
+  let said = await spoken();
+  expect(said).toHaveLength(13);
+  expect(said[0]!.text).toContain("The Complete History of the Buganda Kingdom.");
+  expect(said.every((s) => !/\[\d+\]/.test(s.text))).toBe(true);
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("combobox", { name: "Speed" }).selectOption("1.5");
+  await page.getByRole("button", { name: "Resume" }).click();
+  said = await spoken();
+  expect(said.at(-1)).toEqual({ text: said[12]!.text, rate: 1.5 });
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByRole("button", { name: "Listen" })).toBeVisible();
+});
+
+test("a reader saves, collects and follows; an editor's collection goes public", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await withTestClient(async (c) => {
+    await c.query(
+      `INSERT INTO "categories" ("id","slug","name","updatedAt") VALUES ('e2e-topic','e2e-topic','Lake kingdoms',now()) ON CONFLICT DO NOTHING`,
+    );
+    const { rows } = await c.query<{ table_name: string }>(
+      `SELECT table_name FROM information_schema.tables WHERE table_name = '_ArticleToCategory'`,
+    );
+    expect(rows).toHaveLength(1);
+    await c.query(
+      `INSERT INTO "_ArticleToCategory" ("A","B") SELECT "id",'e2e-topic' FROM "articles" WHERE "slug"='buganda' ON CONFLICT DO NOTHING`,
+    );
+  });
+  const main = page.locator("#main");
+  await page.goto("/kingdoms/buganda");
+  // Signed out, "Save" leads to signing in.
+  await expect(main.getByRole("link", { name: "Save" })).toHaveAttribute(
+    "href",
+    "/sign-in?next=%2Fkingdoms%2Fbuganda",
+  );
+
+  await signUpAs(page, "EDITOR", "Cora Collector");
+  await page.goto("/bookmarks");
+  await main.getByText("New collection").click();
+  await main.getByLabel("Name").fill("Lake Victoria");
+  await main.getByRole("button", { name: "Create collection" }).click();
+  await expect(main.getByRole("status")).toHaveText("Collection created. Only you can see it.");
+  await main.getByRole("button", { name: "Turn on reading history" }).click();
+  await expect(main.getByRole("status")).toHaveText("Reading history is on.");
+
+  await page.goto("/kingdoms/buganda");
+  const save = main.getByRole("button", { name: "Save", exact: true });
+  await save.click();
+  const saved = main.getByRole("button", { name: "Saved" });
+  await expect(saved).toHaveAttribute("aria-pressed", "true");
+  await main.getByRole("button", { name: "Add to collection" }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Lake Victoria" }).click();
+  await expect(main.getByText("Added to the collection.")).toBeVisible();
+  await main.getByRole("button", { name: "Follow Lake kingdoms" }).click();
+  await expect(main.getByRole("button", { name: "Following Lake kingdoms" })).toBeVisible();
+  const reported = page.waitForRequest(
+    (r) => r.url().endsWith("/api/me/progress") && r.postDataJSON().progress >= 50,
+  );
+  await main.getByRole("heading", { name: "Sources and references" }).scrollIntoViewIfNeeded();
+  await reported;
+
+  await page.goto("/bookmarks");
+  const region = (name: string) => main.getByRole("region", { name });
+  await expect(region("Bookmarks").getByRole("listitem")).toHaveCount(1);
+  await expect(
+    region("Topics you follow").getByRole("button", { name: "Follow Lake kingdoms" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(region("Reading history")).toContainText(/(50|75|100)% read/);
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+
+  // Private until its editor makes it public.
+  await region("Collections").getByRole("link", { name: "Lake Victoria" }).click();
+  await expect(main.getByText("private: only you can see it")).toBeVisible();
+  const url = page.url();
+  const visitor = await (await page.context().browser()!.newContext()).newPage();
+  await visitor.goto(url);
+  await expect(visitor.getByText("Lake Victoria")).toHaveCount(0);
+  page.once("dialog", (d) => d.accept());
+  await main.getByRole("button", { name: "Make public" }).click();
+  await expect(main.getByText("public: everyone can see it")).toBeVisible();
+  await visitor.goto("/collections");
+  await visitor.getByRole("link", { name: "Lake Victoria" }).click();
+  await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("Lake Victoria");
+  await expect(visitor.getByRole("button", { name: "Take" })).toHaveCount(0);
+  await visitor.context().close();
+
+  // A message shows as a dot in the header until it is read.
+  await withTestClient((c) =>
+    c.query(
+      `INSERT INTO "notifications" ("id","userId","type","title") SELECT 'e2e-note',"id",'CORRECTION_RESOLVED','Your error report was reviewed' FROM "users" WHERE "name"='Cora Collector'`,
+    ),
+  );
+  await page.goto("/notifications");
+  await expect(main.getByText("Your error report was reviewed")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Account menu (1 new)" })).toBeVisible();
+  await main.getByRole("button", { name: "Mark all as read" }).click();
+  await expect(main.getByRole("button", { name: "Mark all as read" })).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Account menu", exact: true })).toBeVisible();
+  await expect(
+    page.locator("#recent").getByRole("link", { name: /Buganda Kingdom/ }),
+  ).toBeVisible();
+});
+
 test("an editor can unpublish with a reason, and the page disappears", async ({ page }) => {
   await signUpAs(page, "EDITOR", "Una Unpublisher");
   await page.goto(`/admin/articles/${await articleId()}`);

@@ -3,6 +3,7 @@ import "server-only";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { hasPermission, type Role } from "@/lib/auth/roles";
 import { recordAudit } from "@/server/audit";
+import { notifyFollowers } from "@/server/readers/notifications";
 import { indexArticle } from "@/server/search/indexer";
 
 export class PublishError extends Error {
@@ -171,6 +172,7 @@ export async function publishArticle(db: PrismaClient, editor: Editor, articleId
     });
     // Same transaction: an article is searchable exactly when it is published.
     await indexArticle(tx, articleId);
+    await notifyFollowers(tx, article);
     return {
       slug: article.slug,
       template: article.template,

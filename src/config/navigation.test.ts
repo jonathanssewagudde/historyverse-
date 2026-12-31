@@ -30,22 +30,28 @@ describe("navigation", () => {
       "/admin/video-editor",
       "/admin/voiceovers",
       "/admin/youtube",
+      "/ask-history",
+      "/bookmarks",
+      "/collections",
       "/countries",
       "/documentaries",
       "/explore",
       "/family-trees",
       "/kingdoms",
       "/map",
+      "/notifications",
       "/people",
       "/profile",
+      "/quiz",
       "/search",
       "/sign-in",
       "/sign-up",
       "/timeline",
+      "/today-in-history",
     ]);
     expect(isRouteAvailable("/")).toBe(true);
     expect(isRouteAvailable("/countries")).toBe(true);
-    expect(isRouteAvailable("/ask-history")).toBe(false);
+    expect(isRouteAvailable("/presidents")).toBe(false);
     expect(isRouteAvailable("/search?q=uganda")).toBe(true);
     expect(isRouteAvailable("/#search")).toBe(true);
   });

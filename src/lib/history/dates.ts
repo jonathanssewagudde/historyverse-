@@ -173,7 +173,7 @@ function withEra(
   return style === "BC/AD" && prefixAD ? `${labels.common} ${core}` : `${core} ${labels.common}`;
 }
 
-/** Human-readable English rendering. Localised formatting arrives with i18n (Milestone 14). */
+/** Human-readable English rendering, like the articles the dates belong to. */
 export function formatHistoricalDate(date: HistoricalDate, opts: FormatOptions = {}): string {
   const { year, precision } = date;
   const isBce = year < 0;

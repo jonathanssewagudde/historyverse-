@@ -3,9 +3,11 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ArticleActions } from "@/components/content/article-actions";
 import { CorrectionForm } from "@/components/content/correction-form";
 import { ReaderTools } from "@/components/content/reader-tools";
 import { RichText } from "@/components/content/rich-text";
+import { ScrollToHash } from "@/components/content/scroll-to-hash";
 import { EmptyState } from "@/components/home/empty-state";
 import { MediaFrame, type MediaKind } from "@/components/media/media-frame";
 import { cn } from "@/lib/utils";
@@ -138,6 +140,7 @@ export function ArticlePage({
 
   return (
     <article id="article" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6">
+      <ScrollToHash />
       {preview && (
         <div
           role="note"
@@ -175,7 +178,9 @@ export function ArticlePage({
           </span>
         </div>
         <div className="mt-5">
-          <ReaderTools targetId="article" title={article.title} />
+          <ReaderTools targetId="article" title={article.title}>
+            {!preview && <ArticleActions articleId={article.id} />}
+          </ReaderTools>
         </div>
         {explore}
       </header>
@@ -189,16 +194,23 @@ export function ArticlePage({
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="article-prose min-w-0">
           {intro && (
-            <RichText
-              body={intro.body}
-              refs={intro.refs}
-              className="space-y-4 text-[1.15em] leading-relaxed text-foreground"
-            />
+            <div data-listen="">
+              <RichText
+                body={intro.body}
+                refs={intro.refs}
+                className="space-y-4 text-[1.15em] leading-relaxed text-foreground"
+              />
+            </div>
           )}
           {body.map((section) => (
-            <section key={section.id} aria-labelledby={`s-${section.id}`} className="mt-10">
+            <section
+              key={section.id}
+              data-listen=""
+              aria-labelledby={`s-${section.id}`}
+              className="mt-10"
+            >
               {section.heading && (
-                <h2 id={`s-${section.id}`} className="mb-4 text-3xl font-extrabold">
+                <h2 id={`s-${section.id}`} className="mb-4 scroll-mt-28 text-3xl font-extrabold">
                   {section.heading}
                 </h2>
               )}

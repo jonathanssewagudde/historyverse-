@@ -373,7 +373,7 @@ export const integrations: IntegrationDefinition[] = [
     classification: "optional",
     category: "ai",
     purpose: "pgvector semantic retrieval for search and the AI assistant.",
-    milestone: 6,
+    milestone: 15,
     capabilities: ["Semantic search", "Related content"],
     billable: true,
     envKeys: ["EMBEDDING_PROVIDER", "EMBEDDING_MODEL", "AI_BASE_URL", "AI_API_KEY"],

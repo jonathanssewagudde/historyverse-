@@ -1,9 +1,12 @@
 "use client";
 
 import { Check, Minus, Plus, Share2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
+import { ListenButton } from "@/components/content/listen-button";
+import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/store";
 
 const SIZES = ["sm", "md", "lg", "xl"] as const;
 type Size = (typeof SIZES)[number];
@@ -22,9 +25,18 @@ function readStoredSize(): Size {
  * Text-size and share controls. The size is applied as a data attribute on the article element
  * and remembered in this browser only.
  */
-export function ReaderTools({ targetId, title }: { targetId: string; title: string }) {
+export function ReaderTools({
+  targetId,
+  title,
+  children,
+}: {
+  targetId: string;
+  title: string;
+  children?: ReactNode;
+}) {
   const [size, setSize] = useState<Size>("md");
   const [copied, setCopied] = useState(false);
+  const { t } = useT();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sync with a browser-only preference after hydration
@@ -70,7 +82,7 @@ export function ReaderTools({ targetId, title }: { targetId: string; title: stri
           size="icon-sm"
           onClick={() => step(-1)}
           disabled={size === "sm"}
-          aria-label="Smaller text"
+          aria-label={t("Smaller text")}
         >
           <Minus />
         </Button>
@@ -82,15 +94,17 @@ export function ReaderTools({ targetId, title }: { targetId: string; title: stri
           size="icon-sm"
           onClick={() => step(1)}
           disabled={size === "xl"}
-          aria-label="Larger text"
+          aria-label={t("Larger text")}
         >
           <Plus />
         </Button>
       </div>
       <Button variant="outline" size="sm" onClick={share}>
         {copied ? <Check aria-hidden /> : <Share2 aria-hidden />}
-        {copied ? "Link copied" : "Share"}
+        <T>{copied ? "Link copied" : "Share"}</T>
       </Button>
+      <ListenButton targetId={targetId} />
+      {children}
     </div>
   );
 }

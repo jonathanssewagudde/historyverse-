@@ -55,9 +55,9 @@ function anthropicProvider(env: ServerEnv, price: Price): LanguageModelProvider 
           messages: request.messages
             .filter((m) => m.role !== "system")
             .map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
-          // Grounded drafting is accuracy-sensitive work.
+          // Grounded drafting is accuracy-sensitive work, so "high" unless the caller says otherwise.
           output_config: {
-            effort: "high",
+            effort: request.effort ?? "high",
             ...(request.jsonSchema
               ? { format: { type: "json_schema", schema: request.jsonSchema } }
               : {}),
@@ -71,6 +71,9 @@ function anthropicProvider(env: ServerEnv, price: Price): LanguageModelProvider 
         throw new ModelRefusalError(
           `The model declined this request${details && "category" in details && details.category ? ` (${details.category})` : ""}.`,
         );
+      }
+      if ((message.stop_reason as string) === "schema_enforcement_failed") {
+        throw new Error("The model's answer did not match the required structure; try again.");
       }
       if (message.stop_reason === "max_tokens") {
         throw new Error(

@@ -38,6 +38,8 @@ export interface GenerateTextRequest {
   temperature?: number;
   /** Structured output: the adapter must return JSON matching this JSON Schema. */
   jsonSchema?: Record<string, unknown>;
+  /** How much the model may think, where the provider supports it. Defaults to "high". */
+  effort?: "low" | "medium" | "high";
 }
 
 export interface GenerateTextResult {

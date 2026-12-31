@@ -172,6 +172,7 @@ async function ArticleExplore({ articleId }: { articleId: string }) {
         ["Timeline", links.timeline],
         ["On the map", links.map],
         ["Rulers and family tree", links.familyTree],
+        ["Take the quiz", links.quiz],
       ].filter((l): l is [string, string] => Boolean(l[1]))
     : [];
   if (!links || items.length === 0) return null;

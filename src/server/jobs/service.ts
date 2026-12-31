@@ -83,10 +83,31 @@ export async function createJob(
   return { job, queued };
 }
 
+/** What Ask History has spent since a moment; unfinished answers count at their estimate. */
+export async function assistantSpentUsd(
+  db: Pick<PrismaClient, "assistantUsage">,
+  since: Date,
+): Promise<number> {
+  const [settled, running] = await Promise.all([
+    db.assistantUsage.aggregate({
+      _sum: { actualUsd: true },
+      where: { createdAt: { gte: since }, settledAt: { not: null } },
+    }),
+    db.assistantUsage.aggregate({
+      _sum: { estimateUsd: true },
+      where: { createdAt: { gte: since }, settledAt: null },
+    }),
+  ]);
+  return Number(settled._sum.actualUsd ?? 0) + Number(running._sum.estimateUsd ?? 0);
+}
+
 /** Money spent this calendar month (UTC) across all jobs, plus approved estimates not yet spent. */
-export async function monthlyCommittedUsd(db: PrismaClient, now = new Date()): Promise<number> {
+export async function monthlyCommittedUsd(
+  db: Pick<PrismaClient, "productionJob" | "assistantUsage">,
+  now = new Date(),
+): Promise<number> {
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const [spent, reserved] = await Promise.all([
+  const [spent, reserved, assistant] = await Promise.all([
     db.productionJob.aggregate({
       _sum: { actualCostUsd: true },
       where: { finishedAt: { gte: monthStart } },
@@ -95,8 +116,11 @@ export async function monthlyCommittedUsd(db: PrismaClient, now = new Date()): P
       _sum: { costEstimateUsd: true },
       where: { status: { in: ["QUEUED", "RUNNING"] }, approvedAt: { not: null } },
     }),
+    assistantSpentUsd(db, monthStart),
   ]);
-  return Number(spent._sum.actualCostUsd ?? 0) + Number(reserved._sum.costEstimateUsd ?? 0);
+  return (
+    Number(spent._sum.actualCostUsd ?? 0) + Number(reserved._sum.costEstimateUsd ?? 0) + assistant
+  );
 }
 
 /**

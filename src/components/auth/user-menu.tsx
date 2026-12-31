@@ -1,9 +1,11 @@
 "use client";
 
-import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import { Bell, Bookmark, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
+import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth/client";
+import { useT } from "@/lib/i18n/store";
 import { hasPermission, isRole, roleLabels } from "@/lib/auth/roles";
 
 /**
@@ -21,7 +24,7 @@ import { hasPermission, isRole, roleLabels } from "@/lib/auth/roles";
  * prerendered static shell. What it shows is a convenience only; the server enforces access.
  */
 export function UserMenu() {
-  const router = useRouter();
+  const { t } = useT();
   const { data, isPending } = authClient.useSession();
 
   if (isPending) {
@@ -31,12 +34,41 @@ export function UserMenu() {
   if (!data?.user) {
     return (
       <Button size="sm" asChild>
-        <Link href="/sign-in">Sign in</Link>
+        <Link href="/sign-in" aria-label={t("Sign in")}>
+          {/* Some languages need more room than the smallest phones have. */}
+          <UserRound className="min-[420px]:hidden" aria-hidden />
+          <span className="hidden min-[420px]:inline">
+            <T>Sign in</T>
+          </span>
+        </Link>
       </Button>
     );
   }
 
-  const { user } = data;
+  return <SignedInMenu user={data.user} />;
+}
+
+/** Rendered in the browser only, once the session is known, so it may read the current page. */
+function SignedInMenu({
+  user,
+}: {
+  user: { id: string; name: string; email: string; role?: string | null };
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { t } = useT();
+  const [unread, setUnread] = useState(0);
+
+  // Asked again on every page change, so the dot goes away after the messages are read.
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch("/api/me/notifications", { signal: abort.signal, cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { unread: 0 }))
+      .then((body: { unread: number }) => setUnread(body.unread))
+      .catch(() => {});
+    return () => abort.abort();
+  }, [user.id, pathname]);
+
   const role = isRole(user.role) ? user.role : "USER";
   const initial = (user.name || user.email).trim().charAt(0).toUpperCase();
 
@@ -45,10 +77,16 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="Account menu"
-          className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-primary to-pink font-display text-sm font-extrabold text-[oklch(0.99_0_0)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          aria-label={unread > 0 ? `${t("Account menu")} (${unread} new)` : t("Account menu")}
+          className="relative grid size-9 place-items-center rounded-full bg-gradient-to-br from-primary to-pink font-display text-sm font-extrabold text-[oklch(0.99_0_0)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
         >
           {initial}
+          {unread > 0 && (
+            <span
+              aria-hidden
+              className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-background bg-lime"
+            />
+          )}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -62,7 +100,22 @@ export function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/profile">
-            <UserRound aria-hidden /> Profile
+            <UserRound aria-hidden /> <T>Profile</T>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/bookmarks">
+            <Bookmark aria-hidden /> <T>Your library</T>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/notifications">
+            <Bell aria-hidden /> <T>Notifications</T>
+            {unread > 0 && (
+              <span className="ml-auto rounded-full bg-lime px-2 font-mono text-xs font-medium text-lime-foreground">
+                {unread} new
+              </span>
+            )}
           </Link>
         </DropdownMenuItem>
         {hasPermission(role, "studio:access") && (
@@ -81,7 +134,7 @@ export function UserMenu() {
             router.refresh();
           }}
         >
-          <LogOut aria-hidden /> Sign out
+          <LogOut aria-hidden /> <T>Sign out</T>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

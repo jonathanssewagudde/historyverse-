@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 
+import { T } from "@/components/i18n/t";
 import { isRouteAvailable, type NavItem } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,7 @@ export function NavLink({
   className?: string;
   children?: React.ReactNode;
 }) {
-  const content = children ?? item.title;
+  const content = children ?? <T>{item.title}</T>;
   if (isRouteAvailable(item.href)) {
     return (
       <Link href={item.href as Route} className={className}>

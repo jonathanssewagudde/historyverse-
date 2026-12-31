@@ -37,6 +37,8 @@ Wikimedia requires a descriptive User-Agent with contact information ([policy](h
 
 `ollama` (local, free), `openai-compatible` (any self-hosted server such as vLLM or llama.cpp), `anthropic`, `openai`, `gemini`. A ChatGPT, Claude or Gemini _subscription_ does not include API credits: API keys are billed separately.
 
+Readers' questions in Ask History use the same model, but a paid one is called only within `ASSISTANT_DAILY_BUDGET_USD` (default 0) and `AI_MONTHLY_BUDGET_USD`. Each visitor gets at most 20 AI-written answers a day, then quoted passages. Questions go to the configured provider and are not stored here.
+
 Implemented in Milestone 8:
 
 | `AI_PROVIDER`       | Adapter                                            | Price used for estimates                                    |
@@ -116,7 +118,7 @@ MapLibre GL JS (BSD-3-Clause) draws the map. The base map is bundled in `public/
 | Europeana               | `EUROPEANA_API_KEY`                                 | 4         |
 | Library of Congress     | `LOC_ENABLED`                                       | 4         |
 | Smithsonian Open Access | `SMITHSONIAN_API_KEY`                               | 4         |
-| Embeddings / pgvector   | `EMBEDDING_PROVIDER`, `EMBEDDING_MODEL`             | 6 / 14    |
+| Embeddings / pgvector   | `EMBEDDING_PROVIDER`, `EMBEDDING_MODEL`             | later     |
 | AI image generation     | `IMAGE_PROVIDER`, `IMAGE_API_KEY`, `IMAGE_BASE_URL` | 9         |
 | AI video generation     | `VIDEO_GEN_PROVIDER`, `VIDEO_GEN_API_KEY`           | after 11  |
 | Analytics               | `ANALYTICS_PROVIDER`, `ANALYTICS_KEY`               | 15        |

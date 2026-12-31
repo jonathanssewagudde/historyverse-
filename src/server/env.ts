@@ -148,6 +148,11 @@ export const serverEnvSchema = {
 
   // Cost controls: monthly ceiling (USD) for all billable providers combined. 0 = never spend.
   AI_MONTHLY_BUDGET_USD: z.coerce.number().min(0).default(0),
+  /**
+   * Most that Ask History may spend per day (UTC) with a paid model, within the monthly ceiling.
+   * 0 = never: readers get passages quoted from articles instead of an AI-written answer.
+   */
+  ASSISTANT_DAILY_BUDGET_USD: z.coerce.number().min(0).default(0),
 
   // Scheduled publishing: bearer token a scheduler sends to POST /api/cron/publish.
   CRON_SECRET: z.string().min(32, "must be at least 32 characters").optional(),

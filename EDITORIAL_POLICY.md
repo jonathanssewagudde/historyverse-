@@ -18,6 +18,8 @@ HISTORYVERSE must be trustworthy. These rules apply to people, to automation and
 - AI reconstructions always carry the label **"AI-Generated Historical Reconstruction — Not an Authentic Photograph"**, which uses the reserved `reconstruction` colour, and are never presented as archival evidence.
 - Visual details unsupported by evidence are treated as interpretation in prompts and captions.
 - The public timeline, map and family trees show only facts an editor verified against a cited source. Historical borders come from a named, licensed dataset, never from memory or a drawing.
+- Ask History answers only from published articles and verified facts. An AI-written answer is labelled, cites its passages, and is shown with them; when nothing covers a question, it says so.
+- Interface translations made by AI are marked as unchecked until a native speaker has reviewed them.
 - People who may be living appear on family trees and timelines only if they hold a verified public office.
 - YouTube uploads use the platform's altered or synthetic content disclosure whenever realistic synthetic media is included.
 - No cloning of real voices without documented authorization.

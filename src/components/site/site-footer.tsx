@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/t";
 import { NavLink } from "@/components/site/nav-link";
 import { Badge } from "@/components/ui/badge";
 import { milestones } from "@/config/milestones";
@@ -26,7 +27,7 @@ export function SiteFooter() {
             <nav key={group.heading} aria-label={group.heading}>
               <h2 className="mb-3 font-mono text-xs font-medium text-muted-foreground lowercase">
                 {"// "}
-                {group.heading}
+                <T>{group.heading}</T>
               </h2>
               <ul className="space-y-2 text-sm">
                 {group.items.map((item) => (
