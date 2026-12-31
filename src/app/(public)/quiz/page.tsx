@@ -1,5 +1,4 @@
 import { CircleHelp } from "lucide-react";
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -9,11 +8,13 @@ import { buildQuiz, MIN_FACTS } from "@/lib/quiz/build";
 import { getDb } from "@/server/db/client";
 import { getQuizFacts } from "@/server/history/evidence";
 import { quizRandom } from "@/server/quiz-seed";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Quiz",
   description: "Test yourself on verified, sourced history.",
-};
+  path: "/quiz",
+});
 
 export default function QuizPage({ searchParams }: PageProps<"/quiz">) {
   return (

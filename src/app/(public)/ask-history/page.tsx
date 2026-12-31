@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { AskHistory } from "@/components/assistant/ask-history";
 import { getDb } from "@/server/db/client";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Ask History",
   description: "Ask a question and get an answer only from published, cited articles.",
-};
+  path: "/ask-history",
+});
 
 export default function AskHistoryPage() {
   return (

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { StatusPill } from "@/components/home/status-pill";
+import { TopicLink } from "@/components/home/topic-link";
 import type { TechIcon, technologyTopics } from "@/content/homepage";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +37,13 @@ const icons: Record<TechIcon, LucideIcon> = {
   Stethoscope,
 };
 
-export function TechGrid({ items }: { items: typeof technologyTopics }) {
+export function TechGrid({
+  items,
+  paths = {},
+}: {
+  items: typeof technologyTopics;
+  paths?: Record<string, string>;
+}) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {items.map((t, i) => {
@@ -44,7 +51,7 @@ export function TechGrid({ items }: { items: typeof technologyTopics }) {
         return (
           <li
             key={t.name}
-            className="group flex flex-col gap-5 rounded-3xl border bg-card p-5 transition duration-300 hover:-translate-y-1 hover:border-primary/60"
+            className="group relative flex flex-col gap-5 rounded-3xl border bg-card p-5 transition duration-300 hover:-translate-y-1 hover:border-primary/60"
           >
             <span
               className={cn(
@@ -56,9 +63,11 @@ export function TechGrid({ items }: { items: typeof technologyTopics }) {
             </span>
             <div>
               <h3 className="text-base leading-tight font-bold">
-                History of {t.name.replace(/^The /, "the ")}
+                <TopicLink path={paths[t.name]}>
+                  History of {t.name.replace(/^The /, "the ")}
+                </TopicLink>
               </h3>
-              <StatusPill status="planned" className="mt-2" />
+              <StatusPill status={paths[t.name] ? "published" : "planned"} className="mt-2" />
             </div>
           </li>
         );

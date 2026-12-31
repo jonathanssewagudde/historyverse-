@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { PublicSection } from "@/lib/content/paths";
 import { isPublishedInSection } from "@/server/content/published-lookup";
 
-const ARTICLE_PATH = /^\/(kingdoms|countries|people)\/([^/]+)\/?$/;
+const ARTICLE_PATH = /^\/(kingdoms|countries|people|civilizations|events|stories)\/([^/]+)\/?$/;
 
 /**
  * Runs before routes render.
@@ -45,5 +45,8 @@ export const config = {
     "/kingdoms/:slug",
     "/countries/:slug",
     "/people/:slug",
+    "/civilizations/:slug",
+    "/events/:slug",
+    "/stories/:slug",
   ],
 };

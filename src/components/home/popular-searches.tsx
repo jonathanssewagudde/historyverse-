@@ -1,8 +1,31 @@
 import { Search } from "lucide-react";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
 import { NavLink } from "@/components/site/nav-link";
+import { popularSearches } from "@/server/analytics/counts";
+import { getDb } from "@/server/db/client";
 
-export function PopularSearches({ searches }: { searches: string[] }) {
+/** What readers search for most; until there is enough of that, suggestions that say they are. */
+export function PopularSearches({ suggestions }: { suggestions: string[] }) {
+  return (
+    <Suspense fallback={<SearchList searches={suggestions} ranked={false} />}>
+      <Ranked suggestions={suggestions} />
+    </Suspense>
+  );
+}
+
+async function Ranked({ suggestions }: { suggestions: string[] }) {
+  await connection();
+  const popular = await popularSearches(getDb()).catch(() => []);
+  return popular.length >= 3 ? (
+    <SearchList searches={popular} ranked />
+  ) : (
+    <SearchList searches={suggestions} ranked={false} />
+  );
+}
+
+export function SearchList({ searches, ranked }: { searches: string[]; ranked: boolean }) {
   return (
     <div>
       <ul className="flex flex-wrap gap-2.5">
@@ -19,8 +42,9 @@ export function PopularSearches({ searches }: { searches: string[] }) {
         ))}
       </ul>
       <p className="mt-4 font-mono text-xs text-muted-foreground">
-        These are suggested starting points. Once search launches, this list will be ranked by real
-        search activity.
+        {ranked
+          ? "Most searched subjects of the last 30 days."
+          : "Ideas from our editors. Not every subject has an article yet."}
       </p>
     </div>
   );

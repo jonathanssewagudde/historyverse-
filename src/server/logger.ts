@@ -36,7 +36,7 @@ function emit(level: Level, scope: string, message: string, data?: Record<string
   else process.stdout.write(line + "\n");
 }
 
-/** Minimal structured JSON logger. Swap for pino/OpenTelemetry in Milestone 15 if needed. */
+/** One JSON object per line on stdout or stderr, which any log collector can read. */
 export function createLogger(scope: string) {
   return {
     debug: (msg: string, data?: Record<string, unknown>) => emit("debug", scope, msg, data),

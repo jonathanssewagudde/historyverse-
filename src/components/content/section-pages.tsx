@@ -8,7 +8,11 @@ import { Suspense } from "react";
 import { ArticlePage } from "@/components/content/article-page";
 import { DocumentaryEmbed } from "@/components/content/documentary-embed";
 import { EmptyState } from "@/components/home/empty-state";
+import { JsonLd } from "@/components/seo-json-ld";
+import { siteConfig } from "@/config/site";
 import { sectionTemplates, type PublicSection } from "@/lib/content/paths";
+import { articleJsonLd, videoJsonLd } from "@/lib/seo/json-ld";
+import { shareImage } from "@/lib/seo/metadata";
 import { getPublishedArticle, getPublishedArticles } from "@/server/content/public";
 import { getDb } from "@/server/db/client";
 import { exploreLinks } from "@/server/history/evidence";
@@ -37,11 +41,53 @@ export const sectionCopy: Record<
     emoji: "⭐",
     description: "Biographies of rulers, leaders and the people who shaped history.",
   },
+  civilizations: {
+    title: "Civilizations",
+    kicker: "the OGs",
+    emoji: "🏛️",
+    description: "Ancient and later civilizations: how people lived, built, traded and believed.",
+  },
+  events: {
+    title: "Events",
+    kicker: "turning points",
+    emoji: "📌",
+    description: "Wars, treaties, movements and discoveries, with what the sources agree on.",
+  },
+  stories: {
+    title: "Stories",
+    kicker: "how we got here",
+    emoji: "⚡",
+    description: "Inventions, everyday things and subjects that cross borders and centuries.",
+  },
 };
 
+/** Listings of one kind of biography. The articles themselves live under /people. */
+export const peopleListings = {
+  presidents: {
+    title: "Presidents",
+    kicker: "heads of state",
+    emoji: "🎙️",
+    description: "Presidents and political leaders: their terms, policies and legacies.",
+    templates: ["PRESIDENT"],
+  },
+  monarchs: {
+    title: "Monarchs",
+    kicker: "crown check",
+    emoji: "👑",
+    description: "Kings, queens, emperors and traditional rulers.",
+    templates: ["MONARCH"],
+  },
+} as const;
+
 /** Listing page for a public section. Data is request-time (from the database) but cached. */
-export function SectionListing({ section }: { section: PublicSection }) {
-  const copy = sectionCopy[section];
+export function SectionListing({
+  section,
+}: {
+  section: PublicSection | keyof typeof peopleListings;
+}) {
+  const people = section === "presidents" || section === "monarchs";
+  const copy = people ? peopleListings[section] : sectionCopy[section];
+  const templates = people ? peopleListings[section].templates : sectionTemplates[section];
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
       <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 font-mono text-xs text-muted-foreground">
@@ -54,16 +100,16 @@ export function SectionListing({ section }: { section: PublicSection }) {
         <Suspense
           fallback={<div className="h-64 animate-pulse rounded-3xl bg-muted" aria-busy="true" />}
         >
-          <SectionList section={section} />
+          <SectionList templates={templates} />
         </Suspense>
       </div>
     </div>
   );
 }
 
-async function SectionList({ section }: { section: PublicSection }) {
+async function SectionList({ templates }: { templates: readonly string[] }) {
   await connection();
-  const articles = await getPublishedArticles(sectionTemplates[section]);
+  const articles = await getPublishedArticles(templates);
   if (articles.length === 0) {
     return (
       <EmptyState icon={BookOpen} title="Nothing published here yet">
@@ -146,20 +192,27 @@ async function SectionArticleContent({
   const { slug } = await params;
   const article = await loadArticle(section, slug);
   if (!article) notFound();
+  const data = articleJsonLd(
+    { ...article, path: `/${section}/${slug}` },
+    { title: sectionCopy[section].title, path: `/${section}` },
+  );
   return (
-    <ArticlePage
-      article={article}
-      explore={
-        <Suspense fallback={null}>
-          <ArticleExplore articleId={article.id} />
-        </Suspense>
-      }
-      video={
-        <Suspense fallback={null}>
-          <ArticleVideo articleId={article.id} />
-        </Suspense>
-      }
-    />
+    <>
+      <JsonLd data={data} />
+      <ArticlePage
+        article={article}
+        explore={
+          <Suspense fallback={null}>
+            <ArticleExplore articleId={article.id} />
+          </Suspense>
+        }
+        video={
+          <Suspense fallback={null}>
+            <ArticleVideo articleId={article.id} />
+          </Suspense>
+        }
+      />
+    </>
   );
 }
 
@@ -207,13 +260,17 @@ async function ArticleVideo({ articleId }: { articleId: string }) {
     );
   }
   const status = getYouTubeStatus();
+  const data = videoJsonLd(video);
   return (
-    <DocumentaryEmbed
-      videoId={video.videoId}
-      title={video.title}
-      disclosed={video.syntheticMediaDisclosed}
-      playable={!(status.ok && status.testServer)}
-    />
+    <>
+      {data && <JsonLd data={data} />}
+      <DocumentaryEmbed
+        videoId={video.videoId}
+        title={video.title}
+        disclosed={video.syntheticMediaDisclosed}
+        playable={!(status.ok && status.testServer)}
+      />
+    </>
   );
 }
 
@@ -232,16 +289,22 @@ export async function sectionArticleMetadata(
   const { slug } = await params;
   const article = await loadArticle(section, slug);
   if (!article) return { title: "Not found" };
+  const images = [article.hero ? { url: article.hero.src, alt: article.hero.alt } : shareImage];
   return {
     title: article.title,
     description: article.summary ?? undefined,
     alternates: { canonical: article.path ?? undefined },
     openGraph: {
+      siteName: siteConfig.name,
+      locale: "en_US",
       type: "article",
+      url: article.path ?? undefined,
       title: article.title,
       description: article.summary ?? undefined,
       publishedTime: article.publishedAt ?? undefined,
-      images: article.hero ? [{ url: article.hero.src, alt: article.hero.alt }] : undefined,
+      modifiedTime: article.updatedAt,
+      images,
     },
+    twitter: { card: "summary_large_image", images },
   };
 }

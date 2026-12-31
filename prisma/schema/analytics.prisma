@@ -1,0 +1,28 @@
+// Built-in analytics: totals per day. No visitor, session, address or device is ever stored, so
+// nothing here can be traced to a person.
+
+enum CountKind {
+  /// key: page path of a public page
+  VIEW
+  /// key: host name of the site a visit came from
+  REFERRER
+  /// key: search words, lower-cased; words that look personal are never stored
+  SEARCH
+  /// key: search words that found nothing
+  SEARCH_EMPTY
+  /// key: how Ask History answered ("answer", "passages", "none"); never the question
+  ASK
+  /// key: route pattern in which the server failed, e.g. "/kingdoms/[slug]"
+  ERROR
+}
+
+model DailyCount {
+  day   DateTime  @db.Date
+  kind  CountKind
+  key   String
+  count Int       @default(0)
+
+  @@id([day, kind, key])
+  @@index([kind, day])
+  @@map("daily_counts")
+}

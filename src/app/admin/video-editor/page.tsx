@@ -102,9 +102,9 @@ async function VideoEditor() {
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Only tracks under a licence that allows publication can be added, with the attribution
-            the licence asks for. It is printed in the video&apos;s manifest and, in Milestone 12,
-            in the YouTube description. Music plays quietly under the narration and loops if it is
-            shorter than the film.
+            the licence asks for. It is printed in the video&apos;s manifest and in the YouTube
+            description. Music plays quietly under the narration and loops if it is shorter than the
+            film.
           </p>
         </div>
         <ul className="divide-y">

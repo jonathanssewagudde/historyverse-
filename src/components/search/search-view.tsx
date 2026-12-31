@@ -138,6 +138,10 @@ const typeOf: Record<string, string> = {
   BIOGRAPHY: "Person",
   MONARCH: "Monarch",
   PRESIDENT: "President",
+  CIVILIZATION: "Civilization",
+  EVENT: "Event",
+  INVENTION: "Invention",
+  GENERAL: "Story",
 };
 
 export function SearchResults({

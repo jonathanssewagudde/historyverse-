@@ -1,5 +1,5 @@
 import { ArrowUpRight, GitFork } from "lucide-react";
-import type { Metadata, Route } from "next";
+import type { Route } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -7,11 +7,13 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/home/empty-state";
 import { getDb } from "@/server/db/client";
 import { listFamilyTrees } from "@/server/history/evidence";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Family trees",
   description: "Rulers and their families, from links an editor has checked against a source.",
-};
+  path: "/family-trees",
+});
 
 export default function FamilyTreesPage() {
   return (

@@ -1,5 +1,5 @@
 import { CalendarRange } from "lucide-react";
-import type { Metadata, Route } from "next";
+import type { Route } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -17,11 +17,13 @@ import {
   type TimelineItem,
   type TimelineKind,
 } from "@/server/history/evidence";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Timeline",
   description: "Events, reigns, states and lives, each checked against a cited source.",
-};
+  path: "/timeline",
+});
 
 const KIND_LABEL: Record<TimelineKind, string> = {
   event: "Events",

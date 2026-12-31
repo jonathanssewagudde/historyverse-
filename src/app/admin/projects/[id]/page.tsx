@@ -736,7 +736,8 @@ async function Project({ params }: { params: Promise<{ id: string }> }) {
         )}
         <p className="text-xs text-muted-foreground">
           Captions (SRT, WebVTT) and the source-and-licence manifest are made with every render.
-          Titles, descriptions and chapters for YouTube come with the upload in Milestone 12.
+          Titles, descriptions and chapters for YouTube are written in the YouTube Studio before the
+          upload.
         </p>
       </section>
 

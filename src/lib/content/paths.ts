@@ -1,24 +1,21 @@
-/** Public URL of an article, by template. Templates without public pages yet return null. */
-export function articlePath(template: string, slug: string): string | null {
-  switch (template) {
-    case "KINGDOM":
-      return `/kingdoms/${slug}`;
-    case "COUNTRY":
-      return `/countries/${slug}`;
-    case "BIOGRAPHY":
-    case "MONARCH":
-    case "PRESIDENT":
-      return `/people/${slug}`;
-    default:
-      return null;
-  }
-}
-
-/** Which templates each public section shows. */
+/** Public sections with article pages, and the article templates each one shows. */
 export const sectionTemplates = {
   kingdoms: ["KINGDOM"],
   countries: ["COUNTRY"],
   people: ["BIOGRAPHY", "MONARCH", "PRESIDENT"],
+  civilizations: ["CIVILIZATION"],
+  events: ["EVENT"],
+  stories: ["INVENTION", "GENERAL"],
 } as const;
 
 export type PublicSection = keyof typeof sectionTemplates;
+
+export const publicSections = Object.keys(sectionTemplates) as PublicSection[];
+
+/** Public URL of an article, by template. */
+export function articlePath(template: string, slug: string): string | null {
+  const section = publicSections.find((s) =>
+    (sectionTemplates[s] as readonly string[]).includes(template),
+  );
+  return section ? `/${section}/${slug}` : null;
+}

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { CertaintyNote, EvidenceList } from "@/components/history/evidence-list";
 import { FamilyTreeChart } from "@/components/history/family-tree-chart";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { getDb } from "@/server/db/client";
 import { getFamilyTree } from "@/server/history/evidence";
 
@@ -17,7 +18,12 @@ export async function generateMetadata({
   const { slug } = await params;
   await connection();
   const tree = valid(slug) ? await getFamilyTree(getDb(), slug) : null;
-  return { title: tree ? `Rulers and families of ${tree.realm.name}` : "Family tree" };
+  if (!tree) return { title: "Family tree", robots: { index: false } };
+  return pageMetadata({
+    title: `Rulers and families of ${tree.realm.name}`,
+    description: `Rulers of ${tree.realm.name} and their relatives, each link checked against a cited source.`,
+    path: `/family-trees/${slug}`,
+  });
 }
 
 export default function FamilyTreePage({ params }: PageProps<"/family-trees/[slug]">) {

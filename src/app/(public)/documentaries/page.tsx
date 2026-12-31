@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
-
 import { LatestDocumentaries } from "@/components/home/latest-documentaries";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Documentaries",
   description: "HISTORYVERSE documentaries, each made from a sourced and reviewed article.",
-};
+  path: "/documentaries",
+});
 
 export default function DocumentariesPage() {
   return (

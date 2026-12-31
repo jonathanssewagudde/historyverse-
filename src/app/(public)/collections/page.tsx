@@ -1,5 +1,4 @@
 import { Library } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -7,11 +6,13 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/home/empty-state";
 import { getDb } from "@/server/db/client";
 import { listPublicCollections } from "@/server/readers/library";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Collections",
   description: "Reading lists put together by HISTORYVERSE editors.",
-};
+  path: "/collections",
+});
 
 export default function CollectionsPage() {
   return (

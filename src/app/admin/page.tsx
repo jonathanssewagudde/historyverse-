@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { AccessDenied } from "@/components/admin/access-denied";
-import { milestones } from "@/config/milestones";
 import { hasPermission, roleLabels } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 import { getStudioOverview } from "@/server/admin/overview";
@@ -29,7 +28,6 @@ async function StudioOverview() {
   const canSeeAudit = hasPermission(user.role, "audit:view");
   const canSeeIntegrations = hasPermission(user.role, "integration:view");
   const overview = await getStudioOverview({ includeAudit: canSeeAudit });
-  const done = milestones.filter((m) => m.status === "complete").length;
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
@@ -37,8 +35,8 @@ async function StudioOverview() {
         <p className="font-mono text-xs">ai studio · overview</p>
         <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">Hey, {user.name.split(" ")[0]}</h1>
         <p className="mt-2 max-w-xl">
-          You&apos;re signed in as <strong>{roleLabels[user.role]}</strong>. The Studio modules
-          arrive milestone by milestone; {done} of {milestones.length} milestones are complete.
+          You&apos;re signed in as <strong>{roleLabels[user.role]}</strong>. All Studio modules are
+          in the menu.
         </p>
       </section>
 
@@ -79,7 +77,7 @@ async function StudioOverview() {
                 >
                   <span className="font-mono">{entry.action}</span>
                   <span className="text-muted-foreground">
-                    {entry.actorEmail ?? "system"} ·{" "}
+                    {entry.actorEmail ?? (entry.actorId ? "a reader" : "system")} ·{" "}
                     {new Intl.DateTimeFormat("en-GB", {
                       dateStyle: "medium",
                       timeStyle: "short",
@@ -185,9 +183,7 @@ function Integrations({ states }: { states: IntegrationState[] }) {
                     {statusLabel[s.status]}
                   </span>
                 </td>
-                <td className="py-2.5 text-muted-foreground">
-                  {s.implemented ? "Yes" : `Milestone ${s.milestone}`}
-                </td>
+                <td className="py-2.5 text-muted-foreground">{s.implemented ? "Yes" : "No"}</td>
               </tr>
             ))}
           </tbody>

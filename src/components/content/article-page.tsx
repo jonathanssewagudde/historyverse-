@@ -19,6 +19,10 @@ const templateLabel: Record<string, string> = {
   BIOGRAPHY: "Biography",
   MONARCH: "Monarch",
   PRESIDENT: "President",
+  CIVILIZATION: "Civilization",
+  EVENT: "Event",
+  INVENTION: "Invention",
+  GENERAL: "Story",
 };
 
 const certaintyLabel: Record<string, string | null> = {

@@ -9,6 +9,8 @@ export const siteConfig = {
     "An AI-assisted historical knowledge platform: sourced articles, authentic archives, interactive maps and timelines, and documentaries.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "en",
+  /** Address readers can write to about the site or their data. Not set: the pages say so. */
+  contact: process.env.NEXT_PUBLIC_CONTACT_EMAIL || null,
 } as const;
 
 /** Interface languages. Menus and buttons are translated; articles are in English for now. */
