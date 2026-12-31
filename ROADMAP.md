@@ -372,7 +372,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 - **Quiz:** no AI. Wrong options are always true dates of other events, and statements that contain their year are left out.
 - **Listen:** the reader's browser reads the article; a voice installed on the device is preferred. Some browsers offer only online voices, which send the article text (never personal data) to the browser's maker.
 - **Languages:** nine, for menus and buttons. The page stays marked as English and translated text carries its own language and direction.
-- **Tests:** UNIT unit/component, INTEG integration, E2E end-to-end.
+- **Tests:** 319 unit/component, 207 integration, 136 end-to-end.
 
 ### Not verified, and why
 
