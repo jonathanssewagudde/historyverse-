@@ -13,6 +13,13 @@ import { getDb } from "@/server/db/client";
  * editor would. Entities and media are created as minimal stand-ins for imported records.
  */
 const bugandaFile = JSON.parse(readFileSync("data/articles/buganda-kingdom.json", "utf8"));
+// A picture whose licence forbids publication, to prove that licensing withholds it.
+bugandaFile.media.push({
+  sourceRef: "File:Mutesa I.jpg",
+  kind: "AUTHENTIC_PHOTO",
+  altText: "Test picture under a restrictive licence.",
+  caption: "Test picture under a restrictive licence.",
+});
 
 let db: PrismaClient;
 const editor = { id: "articles-editor", email: "editor@articles.invalid", role: "EDITOR" as const };

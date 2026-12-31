@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { PrismaClient } from "@/generated/prisma/client";
+import { importCommonsFiles } from "@/server/content/media-files";
 import { getDb } from "@/server/db/client";
 import { importFromWikidata, type ImportDeps } from "@/server/ingestion/wikidata-import";
 import { parseCommonsFiles } from "@/server/sources/commons/client";
@@ -186,6 +187,28 @@ describe("importFromWikidata", () => {
     });
     expect(media.license.code).toBe("PD");
     expect(media.entities.map((e) => e.entity.name)).toEqual(["Muteesa I"]);
+  });
+
+  it("records only the pictures an article names that are not in the library yet", async () => {
+    const asked: string[][] = [];
+    const recording = {
+      getFiles(names: string[]) {
+        asked.push(names);
+        return commons.getFiles();
+      },
+    };
+    const known = "File:Mutesa I.jpg";
+    expect(await importCommonsFiles({ db, commons: recording }, [known])).toEqual({
+      added: [],
+      missing: [],
+    });
+    expect(asked).toEqual([]);
+
+    const absent = "File:Not on Commons.jpg";
+    const report = await importCommonsFiles({ db, commons: recording }, [known, absent]);
+    expect(asked).toEqual([[absent]]);
+    expect(report.missing).toEqual([absent]);
+    expect(await db.mediaAsset.count({ where: { sourceRef: absent } })).toBe(0);
   });
 
   it("is idempotent: a second run creates no duplicates", async () => {

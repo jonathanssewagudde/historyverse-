@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { migrateTestDatabase, truncateAll, withTestClient } from "../tests/support/database";
@@ -83,7 +83,17 @@ export default async function globalSetup() {
     );
   });
 
-  execFileSync("pnpm", ["article:load", "data/articles/buganda-kingdom.json"], {
+  // The real article plus the restricted picture, which must be withheld from readers.
+  const article = JSON.parse(readFileSync("data/articles/buganda-kingdom.json", "utf8"));
+  article.media.push({
+    sourceRef: "File:Mutesa I.jpg",
+    kind: "AUTHENTIC_PHOTO",
+    altText: "Test picture under a restrictive licence.",
+    caption: "Test picture under a restrictive licence.",
+  });
+  const articleFile = path.join(storage, "buganda-with-restricted-picture.json");
+  writeFileSync(articleFile, JSON.stringify(article));
+  execFileSync("pnpm", ["article:load", articleFile], {
     env,
     stdio: "pipe",
   });

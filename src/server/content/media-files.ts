@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { StorageProvider } from "@/server/providers/contracts";
+import type { CommonsFile } from "@/server/sources/commons/client";
 import type { SourceHttpClient } from "@/server/sources/http";
 import { contentKey } from "@/server/storage/local";
 
@@ -35,6 +36,74 @@ export function commonsFileUrl(sourceRef: string, originalWidth: number | null):
     return `https://upload.wikimedia.org/wikipedia/commons/${dir}/${encoded}`;
   }
   return `https://upload.wikimedia.org/wikipedia/commons/thumb/${dir}/${encoded}/${THUMBNAIL_WIDTH}px-${encoded}${isSvg ? ".png" : ""}`;
+}
+
+/** Record a Commons file with its licence and attribution. Nothing is downloaded or approved. */
+export async function saveCommonsFile(db: PrismaClient, file: CommonsFile) {
+  const { license } = file;
+  const licenseRow = await db.mediaLicense.upsert({
+    where: { code: license.code },
+    create: {
+      code: license.code,
+      name: license.name,
+      family: license.family,
+      url: license.url,
+      requiresAttribution: license.requiresAttribution,
+      allowsCommercialUse: license.allowsCommercialUse,
+      allowsDerivatives: license.allowsDerivatives,
+      requiresShareAlike: license.requiresShareAlike,
+      publishable: license.publishable,
+    },
+    update: {},
+  });
+  const data = {
+    title: file.title.replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, ""),
+    description: file.description,
+    creator: file.creator,
+    sourceUrl: file.descriptionUrl,
+    licenseId: licenseRow.id,
+    attribution: file.attribution,
+    mimeType: file.mimeType,
+    width: file.width,
+    height: file.height,
+  };
+  return db.mediaAsset.upsert({
+    where: { sourceName_sourceRef: { sourceName: "Wikimedia Commons", sourceRef: file.title } },
+    // Whether this is a photograph, artwork or map is an editorial judgement, so it starts
+    // UNCLASSIFIED and pending review.
+    create: {
+      ...data,
+      kind: "UNCLASSIFIED",
+      sourceName: "Wikimedia Commons",
+      sourceRef: file.title,
+    },
+    update: data,
+  });
+}
+
+/**
+ * Record the Commons files an article names that are not in the library yet, so that loading the
+ * article can attach them. Returns the names Commons has no usable record of.
+ */
+export async function importCommonsFiles(
+  deps: {
+    db: PrismaClient;
+    commons: { getFiles(names: string[]): Promise<CommonsFile[]> };
+  },
+  sourceRefs: string[],
+): Promise<{ added: string[]; missing: string[] }> {
+  const known = await deps.db.mediaAsset.findMany({
+    where: { sourceName: "Wikimedia Commons", sourceRef: { in: sourceRefs } },
+    select: { sourceRef: true },
+  });
+  const wanted = sourceRefs.filter((ref) => !known.some((k) => k.sourceRef === ref));
+  if (wanted.length === 0) return { added: [], missing: [] };
+  const files = await deps.commons.getFiles(wanted);
+  for (const file of files) await saveCommonsFile(deps.db, file);
+  return {
+    added: files.map((f) => f.title),
+    missing: wanted.filter((ref) => !files.some((f) => f.title === ref)),
+  };
 }
 
 export interface FetchResult {
