@@ -46,6 +46,27 @@ export function contentWords(question: string): string {
 }
 
 /**
+ * Words readers and historians use for the same thing, as PostgreSQL's English stems. A question
+ * about when a kingdom was founded should find the section on its origins.
+ */
+const SAME_THING: string[][] = [
+  ["found", "founder", "establish", "origin", "creat"],
+  ["abolish", "abolit", "dissolv", "dissolut"],
+  ["king", "ruler", "monarch"],
+  ["war", "battl", "conflict"],
+  ["die", "death", "kill", "murder"],
+  ["religion", "faith", "belief"],
+  ["british", "britain", "england", "english"],
+];
+
+/** A question word and its alternatives as a tsquery, e.g. `'found' | 'origin'`. */
+export function termQuery(term: string): string {
+  const quote = (t: string) => `'${t.replace(/\\/g, "\\\\").replace(/'/g, "''")}'`;
+  const group = SAME_THING.find((g) => g.includes(term));
+  return (group ?? [term]).map(quote).join(" | ");
+}
+
+/**
  * How much of a question a passage covers, 0 to 1. Rare words count for more than common ones, and
  * a word that appears in no passage at all counts most, so "When did Rome fall?" is not answered
  * by a passage that merely says a price fell.
@@ -59,7 +80,7 @@ export function coverage(
   let all = 0;
   let hit = 0;
   for (const term of terms) {
-    const weight = Math.log(1 + total / Math.max(1, documentFrequency.get(term) ?? 0)) ** 2;
+    const weight = Math.log(1 + total / Math.max(0.5, documentFrequency.get(term) ?? 0)) ** 2;
     all += weight;
     if (matched.has(term)) hit += weight;
   }

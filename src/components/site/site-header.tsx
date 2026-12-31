@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 
 import { UserMenu } from "@/components/auth/user-menu";
+import { LanguageMenu } from "@/components/i18n/language-menu";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { NavLink } from "@/components/site/nav-link";
 import { Wordmark } from "@/components/site/wordmark";
@@ -35,6 +36,7 @@ export function SiteHeader() {
               <Search className="size-5" />
             </Link>
           </Button>
+          <LanguageMenu />
           <ThemeToggle />
           <UserMenu />
           <MobileNav />

@@ -9,6 +9,7 @@ import {
   coverage,
   MAX_QUESTION,
   parseModelAnswer,
+  termQuery,
   type AnswerPassage,
   type AnswerSentence,
 } from "@/lib/assistant/answer";
@@ -49,6 +50,7 @@ export async function findPassages(db: PrismaClient, question: string): Promise<
       SELECT "lexeme" FROM unnest(to_tsvector('english', hv_unaccent(${words})))`
   ).map((t) => t.lexeme);
   if (terms.length === 0) return [];
+  const queries = terms.map(termQuery);
 
   const rows = await db.$queryRaw<
     {
@@ -63,20 +65,23 @@ export async function findPassages(db: PrismaClient, question: string): Promise<
     }[]
   >`
     WITH q AS (
-      SELECT string_agg(quote_literal(t), ' | ')::tsquery AS "query" FROM unnest(${terms}::text[]) t
+      SELECT ${queries.join(" | ")}::tsquery AS "query"
     )
     SELECT p."title", p."heading", p."sectionId", p."path", p."body", p."sources",
-           ARRAY(SELECT t FROM unnest(${terms}::text[]) t
-                  WHERE p."searchVector" @@ quote_literal(t)::tsquery) AS "matched",
+           ARRAY(SELECT t."term" FROM unnest(${terms}::text[], ${queries}::text[]) AS t("term", "query")
+                  WHERE p."searchVector" @@ t."query"::tsquery) AS "matched",
            ts_rank_cd(p."searchVector", q."query", 1)::float8 AS "rank"
-      FROM "search_passages" p, q
+      FROM "search_passages" p
+      JOIN "articles" a ON a."id" = p."articleId"
+           AND a."status" IN ('PUBLISHED', 'UPDATED') AND a."deletedAt" IS NULL
+      CROSS JOIN q
      WHERE p."searchVector" @@ q."query"
      ORDER BY "rank" DESC LIMIT 200`;
   const frequencies = await db.$queryRaw<{ term: string; n: number }[]>`
-    SELECT t AS "term", count(p."id")::int AS "n"
-      FROM unnest(${terms}::text[]) t
-      LEFT JOIN "search_passages" p ON p."searchVector" @@ quote_literal(t)::tsquery
-     GROUP BY t`;
+    SELECT t."term", count(p."id")::int AS "n"
+      FROM unnest(${terms}::text[], ${queries}::text[]) AS t("term", "query")
+      LEFT JOIN "search_passages" p ON p."searchVector" @@ t."query"::tsquery
+     GROUP BY t."term"`;
   const total = await db.searchPassage.count();
 
   const candidates: Candidate[] = rows.map((r) => ({
@@ -98,8 +103,8 @@ export async function findPassages(db: PrismaClient, question: string): Promise<
   const factMatches = facts.length
     ? await db.$queryRaw<{ i: number; matched: string[] }[]>`
         SELECT f."i"::int AS "i",
-               ARRAY(SELECT t FROM unnest(${terms}::text[]) t
-                      WHERE to_tsvector('english', hv_unaccent(f."text")) @@ quote_literal(t)::tsquery) AS "matched"
+               ARRAY(SELECT t."term" FROM unnest(${terms}::text[], ${queries}::text[]) AS t("term", "query")
+                      WHERE to_tsvector('english', hv_unaccent(f."text")) @@ t."query"::tsquery) AS "matched"
           FROM unnest(${facts.map((f) => f.text)}::text[]) WITH ORDINALITY AS f("text", "i")`
     : [];
   const frequency = new Map(frequencies.map((f) => [f.term, f.n]));

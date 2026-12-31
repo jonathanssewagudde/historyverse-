@@ -1,9 +1,11 @@
 "use client";
 
-import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import { Bell, Bookmark, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
+import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth/client";
+import { useT } from "@/lib/i18n/store";
 import { hasPermission, isRole, roleLabels } from "@/lib/auth/roles";
 
 /**
@@ -22,7 +25,22 @@ import { hasPermission, isRole, roleLabels } from "@/lib/auth/roles";
  */
 export function UserMenu() {
   const router = useRouter();
+  const pathname = usePathname();
+  const { t } = useT();
   const { data, isPending } = authClient.useSession();
+  const userId = data?.user.id;
+  const [unread, setUnread] = useState(0);
+
+  // Asked again on every page change, so the dot goes away after the messages are read.
+  useEffect(() => {
+    if (!userId) return;
+    const abort = new AbortController();
+    fetch("/api/me/notifications", { signal: abort.signal, cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { unread: 0 }))
+      .then((body: { unread: number }) => setUnread(body.unread))
+      .catch(() => {});
+    return () => abort.abort();
+  }, [userId, pathname]);
 
   if (isPending) {
     return <span aria-hidden className="size-9 animate-pulse rounded-full bg-muted" />;
@@ -31,7 +49,9 @@ export function UserMenu() {
   if (!data?.user) {
     return (
       <Button size="sm" asChild>
-        <Link href="/sign-in">Sign in</Link>
+        <Link href="/sign-in">
+          <T>Sign in</T>
+        </Link>
       </Button>
     );
   }
@@ -45,10 +65,16 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="Account menu"
-          className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-primary to-pink font-display text-sm font-extrabold text-[oklch(0.99_0_0)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          aria-label={unread > 0 ? `${t("Account menu")} (${unread} new)` : t("Account menu")}
+          className="relative grid size-9 place-items-center rounded-full bg-gradient-to-br from-primary to-pink font-display text-sm font-extrabold text-[oklch(0.99_0_0)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
         >
           {initial}
+          {unread > 0 && (
+            <span
+              aria-hidden
+              className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-background bg-lime"
+            />
+          )}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -62,7 +88,22 @@ export function UserMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/profile">
-            <UserRound aria-hidden /> Profile
+            <UserRound aria-hidden /> <T>Profile</T>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/bookmarks">
+            <Bookmark aria-hidden /> <T>Your library</T>
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/notifications">
+            <Bell aria-hidden /> <T>Notifications</T>
+            {unread > 0 && (
+              <span className="ml-auto rounded-full bg-lime px-2 font-mono text-xs font-medium text-lime-foreground">
+                {unread} new
+              </span>
+            )}
           </Link>
         </DropdownMenuItem>
         {hasPermission(role, "studio:access") && (
@@ -81,7 +122,7 @@ export function UserMenu() {
             router.refresh();
           }}
         >
-          <LogOut aria-hidden /> Sign out
+          <LogOut aria-hidden /> <T>Sign out</T>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

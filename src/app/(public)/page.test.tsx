@@ -7,6 +7,7 @@ import HomePage from "./page";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 // Reads the database at request time; covered end to end in e2e/youtube.spec.ts.
 vi.mock("@/components/home/latest-documentaries", () => ({ LatestDocumentaries: () => null }));
+vi.mock("@/components/home/latest-stories", () => ({ LatestStories: () => null }));
 
 const specSections = [
   "Featured Historical Stories",
@@ -55,9 +56,10 @@ describe("HomePage", () => {
     }
   });
 
-  it("shows honest empty states for data that does not exist yet", () => {
+  it("says so when nothing is verified for today", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ entries: [] }));
     render(<HomePage />);
-    expect(screen.getByText("Nothing published yet")).toBeInTheDocument();
-    expect(screen.getByText("No events loaded yet")).toBeInTheDocument();
+    expect(await screen.findByText(/^Nothing verified for \d+ \w+ yet$/)).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 });

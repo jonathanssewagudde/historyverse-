@@ -50,6 +50,12 @@ export const availableRoutes: ReadonlySet<string> = new Set([
   "/map",
   "/family-trees",
   "/admin/timelines",
+  "/ask-history",
+  "/today-in-history",
+  "/collections",
+  "/bookmarks",
+  "/notifications",
+  "/quiz",
 ]);
 
 export function isRouteAvailable(href: string): boolean {
@@ -70,7 +76,12 @@ export const primaryNav: NavItem[] = [
     milestone: 12,
     description: "HISTORYVERSE films",
   },
-  { title: "Ask History", href: "/ask-history", milestone: 14, description: "Grounded AI answers" },
+  {
+    title: "Ask History",
+    href: "/ask-history",
+    milestone: 14,
+    description: "Answers from cited sources",
+  },
 ];
 
 export const footerNav: { heading: string; items: NavItem[] }[] = [
@@ -95,6 +106,7 @@ export const footerNav: { heading: string; items: NavItem[] }[] = [
       { title: "Family trees", href: "/family-trees", milestone: 13 },
       { title: "Today in History", href: "/today-in-history", milestone: 14 },
       { title: "Collections", href: "/collections", milestone: 14 },
+      { title: "Quiz", href: "/quiz", milestone: 14 },
     ],
   },
   {

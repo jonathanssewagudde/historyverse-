@@ -55,9 +55,13 @@ function shuffle<T>(list: readonly T[], random: () => number): T[] {
 /** The statement must not give the year away. */
 const tellsYear = (f: QuizFact) => /\d{3,4}/.test(f.statement);
 
+/** Enough different years for four options, and at least one event that hides its own year. */
+export const canQuiz = (facts: QuizFact[]) =>
+  new Set(facts.map((f) => f.year)).size >= MIN_FACTS && facts.some((f) => !tellsYear(f));
+
 export function buildQuiz(facts: QuizFact[], random: () => number): QuizQuestion[] {
   const labels = new Map(facts.map((f) => [f.year, f.yearLabel]));
-  if (labels.size < MIN_FACTS) return [];
+  if (!canQuiz(facts)) return [];
   const trim = (s: string) => s.replace(/\.$/, "");
   const explain = (f: QuizFact) => `${trim(f.statement)}: ${f.when}.`;
 

@@ -1,12 +1,10 @@
-import { Newspaper } from "lucide-react";
-
 import { ContinentGrid } from "@/components/home/continent-grid";
-import { EmptyState } from "@/components/home/empty-state";
 import { EraTimeline } from "@/components/home/era-timeline";
 import { ExploreWorld } from "@/components/home/explore-world";
 import { FeaturedStories } from "@/components/home/featured-stories";
 import { Hero } from "@/components/home/hero";
 import { LatestDocumentaries } from "@/components/home/latest-documentaries";
+import { LatestStories } from "@/components/home/latest-stories";
 import { PopularSearches } from "@/components/home/popular-searches";
 import { Section } from "@/components/home/section";
 import { TechGrid } from "@/components/home/tech-grid";
@@ -45,7 +43,13 @@ export default function HomePage() {
         <FeaturedStories stories={featuredStories} />
       </Section>
 
-      <Section id="today" eyebrow="on this day" emoji="📅" title="Today in History">
+      <Section
+        id="today"
+        eyebrow="on this day"
+        emoji="📅"
+        title="Today in History"
+        action={{ title: "Pick another day", href: "/today-in-history", milestone: 14 }}
+      >
         <TodayInHistory />
       </Section>
 
@@ -164,10 +168,7 @@ export default function HomePage() {
       </Section>
 
       <Section id="recent" eyebrow="fresh drops" emoji="✨" title="Recently Published Stories">
-        <EmptyState icon={Newspaper} title="Nothing published yet">
-          Stories appear here once they have been sourced, checked in research review and approved
-          by an editor.
-        </EmptyState>
+        <LatestStories limit={3} />
       </Section>
     </>
   );

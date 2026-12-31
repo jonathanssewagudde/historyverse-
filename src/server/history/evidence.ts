@@ -10,7 +10,7 @@ import {
   yearSpan,
 } from "@/lib/history/dates";
 import { layoutFamilyTree, type TreeLink, type TreeLayout } from "@/lib/history/family-tree";
-import type { QuizFact } from "@/lib/quiz/build";
+import { canQuiz, type QuizFact } from "@/lib/quiz/build";
 import { formatDateRow, formatDateRowRange, fromDateRow } from "./date-row";
 
 /**
@@ -450,30 +450,28 @@ export async function getQuizFacts(
   about?: string,
 ): Promise<{ about: string | null; facts: QuizFact[] }> {
   const timeline = await getTimeline(db, { about });
-  return {
-    about: timeline.about,
-    facts: timeline.items
-      .filter(
-        (i) =>
-          i.kind !== "reign" &&
-          i.from === i.to &&
-          !i.certainty &&
-          !/^(c\.|before|after)/.test(i.when),
-      )
-      .map((i) => ({
-        id: i.id,
-        statement: i.title,
-        when: i.when,
-        year: i.from,
-        yearLabel: formatHistoricalDate({
-          year: fromAstronomicalYear(i.from),
-          precision: "year",
-        }),
-        href: i.href,
-        source: i.sources[0]?.title ?? null,
-      })),
-  };
+  return { about: timeline.about, facts: quizFactsFrom(timeline.items) };
 }
+
+const quizFactsFrom = (items: TimelineItem[]): QuizFact[] =>
+  items
+    .filter(
+      (i) =>
+        // Lives, reigns and states are spans; only events are statements with one date.
+        i.kind === "event" && i.from === i.to && !i.certainty && !/uncertain|^c\./.test(i.when),
+    )
+    .map((i) => ({
+      id: i.id,
+      statement: i.title,
+      when: i.when,
+      year: i.from,
+      yearLabel: formatHistoricalDate({
+        year: fromAstronomicalYear(i.from),
+        precision: "year",
+      }),
+      href: i.href,
+      source: i.sources[0]?.title ?? null,
+    }));
 
 // ------------------------------------------------------------------------------------ map
 
@@ -889,5 +887,6 @@ export async function exploreLinks(db: PrismaClient, articleId: string) {
     timeline: timeline && timeline.items.length > 0 ? `/timeline?about=${subject.slug}` : null,
     map: placed + border > 0 ? `/map?focus=${subject.id}` : null,
     familyTree: tree > 0 ? `/family-trees/${subject.slug}` : null,
+    quiz: timeline && canQuiz(quizFactsFrom(timeline.items)) ? `/quiz?about=${subject.slug}` : null,
   };
 }

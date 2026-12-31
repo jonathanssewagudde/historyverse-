@@ -11,7 +11,7 @@ export const siteConfig = {
   locale: "en",
 } as const;
 
-/** Interface languages planned for HISTORYVERSE (Milestone 14). English ships first. */
+/** Interface languages. Menus and buttons are translated; articles are in English for now. */
 export const supportedLocales = [
   { code: "en", name: "English", dir: "ltr" },
   { code: "fr", name: "Français", dir: "ltr" },

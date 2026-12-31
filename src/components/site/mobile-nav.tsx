@@ -4,6 +4,8 @@ import { Menu, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { LanguageSelect } from "@/components/i18n/language-select";
+import { T } from "@/components/i18n/t";
 import { NavLink } from "@/components/site/nav-link";
 import { Wordmark } from "@/components/site/wordmark";
 import { Button } from "@/components/ui/button";
@@ -16,14 +18,16 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { isRouteAvailable, primaryNav } from "@/config/navigation";
+import { useT } from "@/lib/i18n/store";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const { t } = useT();
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
+        <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("Open menu")}>
           <Menu className="size-5" />
         </Button>
       </SheetTrigger>
@@ -47,7 +51,7 @@ export function MobileNav() {
             className="mb-3 flex items-center gap-3 rounded-full bg-lime px-4 py-3 font-semibold text-lime-foreground transition-transform active:scale-[0.98]"
           >
             <Search className="size-4" aria-hidden />
-            Search history
+            <T>Search history</T>
           </Link>
           <ul className="flex flex-col">
             {primaryNav.map((item) => (
@@ -57,7 +61,7 @@ export function MobileNav() {
                   className="flex flex-col rounded-2xl px-4 py-3 transition-colors hover:bg-accent"
                 >
                   <span className="flex items-center justify-between font-display text-lg font-bold">
-                    {item.title}
+                    <T>{item.title}</T>
                     {!isRouteAvailable(item.href) && (
                       <span className="rounded-full border px-2 py-0.5 font-mono text-[0.65rem] font-normal text-muted-foreground">
                         soon · M{item.milestone}
@@ -65,13 +69,18 @@ export function MobileNav() {
                     )}
                   </span>
                   {item.description && (
-                    <span className="text-sm text-muted-foreground">{item.description}</span>
+                    <span className="text-sm text-muted-foreground">
+                      <T>{item.description}</T>
+                    </span>
                   )}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
+        <div className="border-t p-4">
+          <LanguageSelect />
+        </div>
       </SheetContent>
     </Sheet>
   );

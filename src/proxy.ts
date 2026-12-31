@@ -40,6 +40,8 @@ export const config = {
   matcher: [
     "/admin/:path*",
     "/profile/:path*",
+    "/bookmarks",
+    "/notifications",
     "/kingdoms/:slug",
     "/countries/:slug",
     "/people/:slug",
