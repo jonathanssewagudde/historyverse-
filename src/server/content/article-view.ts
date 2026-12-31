@@ -270,6 +270,7 @@ export interface ArticleSummary {
   template: string;
   readingMinutes: number | null;
   publishedAt: string;
+  updatedAt: string;
   hero: { src: string; alt: string } | null;
 }
 
@@ -302,6 +303,7 @@ export async function listPublishedArticles(
         template: a.template,
         readingMinutes: a.readingMinutes,
         publishedAt: a.publishedAt.toISOString(),
+        updatedAt: a.updatedAt.toISOString(),
         hero,
       },
     ];

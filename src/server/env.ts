@@ -33,6 +33,20 @@ export const serverEnvSchema = {
     .regex(/^rediss?:\/\//, "must be a redis:// or rediss:// URL")
     .optional(),
 
+  /**
+   * Addresses or CIDR ranges of reverse proxies in front of the app (comma-separated). Needed for
+   * per-visitor rate limits when more than one proxy adds to X-Forwarded-For.
+   */
+  TRUSTED_PROXIES: z
+    .string()
+    .default("")
+    .transform((v) =>
+      v
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+
   // Authentication
   AUTH_SECRET: z.string().min(32, "must be at least 32 characters").optional(),
   /** Public origin the auth endpoints are served from. Defaults to NEXT_PUBLIC_SITE_URL. */
@@ -141,10 +155,11 @@ export const serverEnvSchema = {
 
   // Maps
   MAP_STYLE_URL: optionalUrl,
+  /** Other origins the map style loads from (space-separated). Read when the site is built. */
+  MAP_SOURCES: optionalString,
 
-  // Analytics
-  ANALYTICS_PROVIDER: z.enum(["none", "plausible", "posthog", "google"]).default("none"),
-  ANALYTICS_KEY: optionalString,
+  // Analytics: "builtin" counts pages and searches per day, without cookies or identifiers.
+  ANALYTICS_PROVIDER: z.enum(["builtin", "none"]).default("builtin"),
 
   // Cost controls: monthly ceiling (USD) for all billable providers combined. 0 = never spend.
   AI_MONTHLY_BUDGET_USD: z.coerce.number().min(0).default(0),

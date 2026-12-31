@@ -6,3 +6,12 @@ onlyBuiltDependencies:
   - "@prisma/engines"
   - prisma
   - esbuild
+
+# Patched versions of packages that others pull in (see `pnpm audit`). Remove a line once the
+# parent package asks for the fixed version itself.
+overrides:
+  semver@7: ^7.8.6
+  cross-spawn@7: ^7.1.1
+  effect@3: ^3.22.1
+  mysql2@3: ^3.25.0
+  js-yaml@4: ^4.3.3

@@ -1,13 +1,10 @@
 import { T } from "@/components/i18n/t";
 import { NavLink } from "@/components/site/nav-link";
 import { Badge } from "@/components/ui/badge";
-import { milestones } from "@/config/milestones";
 import { footerNav } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 
 export function SiteFooter() {
-  const current = milestones.find((m) => m.status === "in_progress" || m.status === "in_review");
-
   return (
     <footer className="mt-24 px-3 pb-3 sm:px-6 sm:pb-6">
       <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl border bg-card">
@@ -47,12 +44,13 @@ export function SiteFooter() {
         </p>
         <div className="flex flex-col gap-2 border-t px-6 py-4 font-mono text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <span>© {siteConfig.name}</span>
-          {current && (
-            <span>
-              building in public · milestone {current.number}/{milestones.length} ·{" "}
-              {current.title.toLowerCase()}
-            </span>
-          )}
+          <span>
+            {siteConfig.contact && (
+              <a href={`mailto:${siteConfig.contact}`} className="hover:text-primary">
+                {siteConfig.contact}
+              </a>
+            )}
+          </span>
         </div>
       </div>
     </footer>

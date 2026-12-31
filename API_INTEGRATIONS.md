@@ -121,7 +121,7 @@ MapLibre GL JS (BSD-3-Clause) draws the map. The base map is bundled in `public/
 | Embeddings / pgvector   | `EMBEDDING_PROVIDER`, `EMBEDDING_MODEL`             | later     |
 | AI image generation     | `IMAGE_PROVIDER`, `IMAGE_API_KEY`, `IMAGE_BASE_URL` | 9         |
 | AI video generation     | `VIDEO_GEN_PROVIDER`, `VIDEO_GEN_API_KEY`           | after 11  |
-| Analytics               | `ANALYTICS_PROVIDER`, `ANALYTICS_KEY`               | 15        |
+| Analytics (built in)    | `ANALYTICS_PROVIDER` (`builtin` or `none`)          | 15        |
 
 ## Wikimedia sources (implemented in Milestone 4)
 

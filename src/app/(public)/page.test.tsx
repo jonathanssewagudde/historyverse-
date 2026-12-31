@@ -7,6 +7,11 @@ import HomePage from "./page";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 // Reads the database at request time; covered end to end in e2e/youtube.spec.ts.
 vi.mock("@/components/home/latest-documentaries", () => ({ LatestDocumentaries: () => null }));
+vi.mock("@/components/home/live-topics", () => ({
+  LiveTopics: ({ render }: { render: (paths: Record<string, string>) => React.ReactNode }) =>
+    render({}),
+}));
+vi.mock("@/components/home/popular-searches", () => ({ PopularSearches: () => null }));
 vi.mock("@/components/home/latest-stories", () => ({ LatestStories: () => null }));
 
 const specSections = [

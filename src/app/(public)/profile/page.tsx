@@ -2,10 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { ChangePasswordForm, ProfileForm, SignOutButton } from "@/components/auth/profile-forms";
+import {
+  ChangePasswordForm,
+  DeleteAccountForm,
+  ProfileForm,
+  SignOutButton,
+} from "@/components/auth/profile-forms";
 import { Button } from "@/components/ui/button";
 import { hasPermission, roleLabels } from "@/lib/auth/roles";
 import { requireUser } from "@/server/auth/session";
+import { getDb } from "@/server/db/client";
+import { usesPassword } from "@/server/users/account";
 
 export const metadata: Metadata = { title: "Your profile", robots: { index: false } };
 
@@ -31,6 +38,7 @@ function ProfileSkeleton() {
 
 async function ProfileContent() {
   const user = await requireUser("/profile");
+  const hasPassword = await usesPassword(getDb(), user.id);
   const joined = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(
     user.createdAt,
   );
@@ -82,6 +90,22 @@ async function ProfileContent() {
           <p className="text-sm text-muted-foreground">Sign out of HISTORYVERSE on this device.</p>
         </div>
         <SignOutButton />
+      </section>
+
+      <section className="rounded-3xl border bg-card p-6 sm:p-8">
+        <h2 className="text-2xl font-bold">Your data</h2>
+        <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+          Download everything this site keeps about your account, or delete it.{" "}
+          <Link href="/privacy" className="text-primary underline underline-offset-4">
+            What is kept and why
+          </Link>
+        </p>
+        <Button variant="outline" className="mt-5" asChild>
+          <a href="/api/me/export" download>
+            Download my data
+          </a>
+        </Button>
+        <DeleteAccountForm hasPassword={hasPassword} />
       </section>
     </div>
   );

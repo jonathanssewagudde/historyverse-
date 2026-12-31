@@ -163,7 +163,7 @@ test("a super administrator changes a role, tests an integration and reads the a
   const postgres = page
     .getByRole("listitem")
     .filter({ has: page.getByRole("heading", { name: "PostgreSQL", exact: true }) });
-  await postgres.getByRole("button", { name: "Test PostgreSQL" }).click();
+  await postgres.getByRole("button", { name: "Test connection to PostgreSQL" }).click();
   await expect(postgres).toContainText("Connected");
   await expect(postgres).toContainText(/extensions: pg_trgm, unaccent, vector/);
   // Integrations without an adapter offer no test.

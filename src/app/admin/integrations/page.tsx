@@ -66,9 +66,7 @@ async function Integrations() {
                   </div>
                   <p className="text-sm">{s.purpose}</p>
                   <p className="text-xs text-muted-foreground">
-                    {s.implemented
-                      ? "Adapter built"
-                      : `Adapter arrives in Milestone ${s.milestone}`}
+                    {s.implemented ? "Adapter built" : "Not built: nothing depends on it"}
                     {s.billable && " · can incur charges"}
                   </p>
                   {s.missingEnv.length > 0 && (

@@ -77,7 +77,7 @@ describe("resolveIntegrationStates", () => {
       "youtube",
     ]);
     for (const s of states.filter((x) => x.implemented))
-      expect(s.milestone).toBeLessThanOrEqual(14);
+      expect(s.milestone).toBeLessThanOrEqual(15);
   });
 
   it("needs both a secret and a database for authentication", () => {

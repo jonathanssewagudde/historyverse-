@@ -9,11 +9,11 @@ describe("NavLink", () => {
   });
 
   it("renders unavailable routes as disabled text, not links", () => {
-    render(<NavLink item={{ title: "Presidents", href: "/presidents", milestone: 5 }} />);
+    render(<NavLink item={{ title: "Not built", href: "/not-built", milestone: 5 }} />);
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    const el = screen.getByText("Presidents");
+    const el = screen.getByText("Not built");
     expect(el).toHaveAttribute("aria-disabled", "true");
     expect(el).toHaveAttribute("title", "Coming in Milestone 5");
-    expect(el).toHaveTextContent("Presidents (coming soon)");
+    expect(el).toHaveTextContent("Not built (coming soon)");
   });
 });

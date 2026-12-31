@@ -3,10 +3,13 @@ import type { LucideIcon } from "lucide-react";
 export function EmptyState({
   icon: Icon,
   title,
+  level: Heading = "h2",
   children,
 }: {
   icon: LucideIcon;
   title: string;
+  /** "h3" inside a section that has its own h2. */
+  level?: "h2" | "h3";
   children: React.ReactNode;
 }) {
   return (
@@ -15,7 +18,7 @@ export function EmptyState({
         <Icon className="size-6" aria-hidden />
       </span>
       <div>
-        <h3 className="text-xl font-bold">{title}</h3>
+        <Heading className="text-xl font-bold">{title}</Heading>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{children}</p>
       </div>
     </div>

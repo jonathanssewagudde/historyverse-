@@ -13,22 +13,38 @@ import { listPublishedVideos } from "@/server/youtube/videos";
  * Released documentaries: public on YouTube, confirmed by YouTube, released through a recorded
  * approval, and belonging to a published article. Each card opens its article, where it plays.
  */
-export function LatestDocumentaries({ limit, empty }: { limit: number; empty: string }) {
+export function LatestDocumentaries({
+  limit,
+  empty,
+  level,
+}: {
+  limit: number;
+  empty: string;
+  level?: "h2" | "h3";
+}) {
   return (
     <Suspense
       fallback={<div className="h-48 animate-pulse rounded-3xl bg-muted" aria-busy="true" />}
     >
-      <List limit={limit} empty={empty} />
+      <List limit={limit} empty={empty} level={level} />
     </Suspense>
   );
 }
 
-async function List({ limit, empty }: { limit: number; empty: string }) {
+async function List({
+  limit,
+  empty,
+  level,
+}: {
+  limit: number;
+  empty: string;
+  level?: "h2" | "h3";
+}) {
   await connection();
   const videos = await listPublishedVideos(getDb(), limit);
   if (videos.length === 0) {
     return (
-      <EmptyState icon={Film} title="No documentaries published yet">
+      <EmptyState level={level} icon={Film} title="No documentaries published yet">
         {empty}
       </EmptyState>
     );

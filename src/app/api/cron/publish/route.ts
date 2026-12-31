@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { revalidateTag } from "next/cache";
 
+import { runMaintenance } from "@/server/analytics/counts";
 import { tags } from "@/server/content/public";
 import { runDuePublications } from "@/server/content/schedule";
 import { getDb } from "@/server/db/client";
@@ -43,7 +44,7 @@ async function checkYouTube() {
 
 /**
  * Publishes approved, due articles, and records what YouTube reports for videos that were
- * processing or scheduled. Call it from any scheduler (e.g. every 5 minutes):
+ * processing or scheduled. Also deletes expired sessions and old counts. Call it from any scheduler (e.g. every 5 minutes):
  *   curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/publish
  * Disabled (404) unless CRON_SECRET is configured.
  */
@@ -54,5 +55,9 @@ export async function POST(request: Request) {
   const run = await runDuePublications(getDb());
   for (const { slug } of run.published) revalidateTag(tags.article(slug), { expire: 0 });
   if (run.published.length > 0) revalidateTag(tags.articles, { expire: 0 });
-  return json({ ...run, youtube: await checkYouTube() });
+  const maintenance = await runMaintenance(getDb()).catch((error: unknown) => {
+    log.error("maintenance failed", { error: error instanceof Error ? error.name : "unknown" });
+    return null;
+  });
+  return json({ ...run, youtube: await checkYouTube(), maintenance });
 }

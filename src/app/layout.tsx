@@ -4,9 +4,12 @@ import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { siteConfig } from "@/config/site";
+import { shareImage } from "@/lib/seo/metadata";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+// Body text does not change font after it is shown: on a slow first visit the device's own font
+// stays, instead of every paragraph moving when the web font arrives.
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "optional" });
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
   subsets: ["latin"],
@@ -15,7 +18,7 @@ const bricolage = Bricolage_Grotesque({
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
-  display: "swap",
+  display: "optional",
 });
 
 export const metadata: Metadata = {
@@ -26,7 +29,8 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  openGraph: { siteName: siteConfig.name, type: "website", locale: "en_US" },
+  openGraph: { siteName: siteConfig.name, type: "website", locale: "en_US", images: [shareImage] },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

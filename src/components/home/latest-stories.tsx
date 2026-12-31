@@ -27,7 +27,7 @@ async function List({ limit }: { limit: number }) {
   ).slice(0, limit);
   if (articles.length === 0) {
     return (
-      <EmptyState icon={Newspaper} title="Nothing published yet">
+      <EmptyState icon={Newspaper} level="h3" title="Nothing published yet">
         Stories appear here once they have been sourced, checked in research review and approved by
         an editor.
       </EmptyState>

@@ -70,7 +70,8 @@ describe("registration", () => {
     const audit = await db.auditLog.findFirst({
       where: { action: "user.registered", targetId: id },
     });
-    expect(audit?.actorEmail).toBe("reader@test.invalid");
+    // The audit log is permanent, so a reader's address must not be in it.
+    expect(audit).toMatchObject({ actorId: id, actorEmail: null, ipAddress: null });
   });
 
   it("ignores or rejects an attempt to self-assign a role at sign-up", async () => {

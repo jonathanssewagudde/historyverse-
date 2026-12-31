@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { publicSections } from "../src/lib/content/paths";
 import { isRouteAvailable } from "../src/config/navigation";
 
 test.describe("homepage", () => {
@@ -68,7 +69,7 @@ test.describe("homepage", () => {
       const known =
         href.startsWith("#") ||
         isRouteAvailable(href) ||
-        /^\/(kingdoms|countries|people)\/[^/]+$/.test(href);
+        publicSections.some((s) => href.startsWith(`/${s}/`));
       expect(known, `unexpected link: ${href}`).toBe(true);
     }
   });

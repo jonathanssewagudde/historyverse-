@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
 import { StatusPill } from "@/components/home/status-pill";
+import { TopicLink } from "@/components/home/topic-link";
 import { TopicPlate } from "@/components/home/topic-plate";
 import type { featuredStories } from "@/content/homepage";
 import { cn } from "@/lib/utils";
@@ -8,7 +9,14 @@ import { cn } from "@/lib/utils";
 const kindEmoji: Record<string, string> = { Kingdom: "👑", Country: "🌍", Empire: "🏛️" };
 
 /** Bento layout: one hero tile plus two stacked tiles. */
-export function FeaturedStories({ stories }: { stories: typeof featuredStories }) {
+export function FeaturedStories({
+  stories,
+  paths = {},
+}: {
+  stories: typeof featuredStories;
+  /** Pages of stories that have been published, by subject. */
+  paths?: Record<string, string>;
+}) {
   return (
     <ul className="grid gap-3 lg:grid-cols-3 lg:grid-rows-2">
       {stories.map((story, i) => (
@@ -24,17 +32,19 @@ export function FeaturedStories({ stories }: { stories: typeof featuredStories }
               monogram={false}
               className={cn("rounded-2xl", i === 0 ? "min-h-56 flex-1" : "h-28")}
             />
-            <ArrowUpRight
-              aria-hidden
-              className="absolute top-5 right-5 size-9 rounded-full bg-background/80 p-2 backdrop-blur transition group-hover:rotate-45"
-            />
+            {paths[story.subject] && (
+              <ArrowUpRight
+                aria-hidden
+                className="absolute top-5 right-5 size-9 rounded-full bg-background/80 p-2 backdrop-blur transition group-hover:rotate-45"
+              />
+            )}
             <div className={cn("flex flex-col gap-2 px-3 pt-4 pb-3", i === 0 && "sm:px-5 sm:pb-5")}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full bg-lime px-2.5 py-0.5 text-xs font-bold text-lime-foreground">
                   <span aria-hidden>{kindEmoji[story.kind] ?? "✦"}</span>
                   {story.kind}
                 </span>
-                <StatusPill status={story.status} />
+                <StatusPill status={paths[story.subject] ? "published" : story.status} />
               </div>
               <h3
                 className={cn(
@@ -42,7 +52,7 @@ export function FeaturedStories({ stories }: { stories: typeof featuredStories }
                   i === 0 ? "text-3xl sm:text-5xl" : "text-2xl",
                 )}
               >
-                {story.name}
+                <TopicLink path={paths[story.subject]}>{story.name}</TopicLink>
               </h3>
               <p className="font-mono text-xs text-muted-foreground">{story.context}</p>
               <p className={cn("max-w-xl text-muted-foreground", i !== 0 && "text-sm")}>

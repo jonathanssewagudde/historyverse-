@@ -1,9 +1,9 @@
 /**
- * Homepage curation, used until the historical database (Milestones 3–5) supplies real records.
+ * Homepage curation: subjects the editors plan to cover. The page checks the database and links a
+ * subject as soon as an article about it is published (see components/home/live-topics.tsx).
  *
  * Editorial rule for this file: subjects are identified by NAME and REGION/REALM/FIELD only. No
- * dates, achievements or other claims appear here, because nothing in this file is cited. Once
- * sourced articles exist, these lists are replaced by queries for published, reviewed content.
+ * dates, achievements or other claims appear here, because nothing in this file is cited.
  */
 
 export type TopicStatus = "planned" | "in-research" | "published";
@@ -17,21 +17,29 @@ export interface Topic {
 
 const planned = (name: string, context: string): Topic => ({ name, context, status: "planned" });
 
-export const featuredStories: (Topic & { kind: string; summary: string })[] = [
+export const featuredStories: (Topic & {
+  kind: string;
+  summary: string;
+  /** Name of the subject as in the database, to find its article. */
+  subject: string;
+})[] = [
   {
     ...planned("The Complete History of the Buganda Kingdom", "East Africa · present-day Uganda"),
+    subject: "Buganda",
     kind: "Kingdom",
     summary:
       "The first full HISTORYVERSE project: a sourced article, archival media and a documentary, built end to end.",
   },
   {
     ...planned("The History of Uganda", "East Africa"),
+    subject: "Uganda",
     kind: "Country",
     summary:
       "From early societies and kingdoms through the colonial period to independence and beyond.",
   },
   {
     ...planned("The Mali Empire", "West Africa"),
+    subject: "Mali Empire",
     kind: "Empire",
     summary: "One of the great empires of West Africa, its rulers, its cities and its trade.",
   },
@@ -137,7 +145,7 @@ export const continents: { name: string; examples: string }[] = [
   { name: "Antarctica", examples: "Exploration and science" },
 ];
 
-/** Suggested starting points. Rankings from real search usage replace these in Milestone 6. */
+/** Shown until enough readers have searched for published subjects to rank them. */
 export const suggestedSearches = [
   "Complete history of Uganda",
   "All kings of Buganda",

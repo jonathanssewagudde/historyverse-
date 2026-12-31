@@ -443,17 +443,13 @@ export const integrations: IntegrationDefinition[] = [
     name: "Analytics",
     classification: "optional",
     category: "analytics",
-    purpose: "Privacy-conscious engagement analytics.",
+    purpose:
+      "Built-in totals per day: pages, searches, referring sites and errors. No cookies, no visitor ids, no outside service.",
     milestone: 15,
-    capabilities: ["Page analytics", "Search analytics"],
+    capabilities: ["Page totals", "Search totals", "Error totals"],
     billable: false,
-    envKeys: ["ANALYTICS_PROVIDER", "ANALYTICS_KEY"],
-    missing: (env) =>
-      provider(env, "ANALYTICS_PROVIDER", {
-        plausible: ["ANALYTICS_KEY"],
-        posthog: ["ANALYTICS_KEY"],
-        google: ["ANALYTICS_KEY"],
-      }),
-    fallback: "Built-in operational reporting.",
+    envKeys: ["ANALYTICS_PROVIDER"],
+    missing: () => [],
+    fallback: "Nothing is counted; everything else works.",
   },
 ];

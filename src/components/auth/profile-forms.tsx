@@ -152,3 +152,68 @@ export function SignOutButton() {
     </Button>
   );
 }
+
+export function DeleteAccountForm({ hasPassword }: { hasPassword: boolean }) {
+  const router = useRouter();
+  const [message, setMessage] = useState<string>();
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const password = String(data.get("password") ?? "");
+    if (hasPassword && !password) return setMessage("Enter your password to confirm.");
+    if (data.get("confirm") !== "on") return setMessage("Tick the box to confirm.");
+    setMessage(undefined);
+    setPending(true);
+    const { error } = await authClient.deleteUser(hasPassword ? { password } : {});
+    setPending(false);
+    if (error)
+      return setMessage(
+        error.code === "SESSION_EXPIRED" || error.code === "SESSION_NOT_FRESH"
+          ? "Please sign out, sign in again, and then delete your account."
+          : error.code === "INVALID_PASSWORD"
+            ? "That password is not right."
+            : (error.message ?? authErrorMessage(error)),
+      );
+    router.push("/");
+    router.refresh();
+  }
+
+  return (
+    <details className="mt-6 border-t pt-5">
+      <summary className="w-fit cursor-pointer font-semibold text-destructive">
+        Delete my account
+      </summary>
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        aria-label="Delete account"
+        className="mt-4 max-w-md space-y-5"
+      >
+        <p className="text-sm">
+          This deletes your profile, library, collections, reading history and notifications at
+          once. It cannot be undone. Corrections you sent stay with the article, without your name.
+        </p>
+        <FormMessage kind="error">{message}</FormMessage>
+        {hasPassword && (
+          <Field
+            id="delete-password"
+            name="password"
+            type="password"
+            label="Password"
+            autoComplete="current-password"
+            required
+          />
+        )}
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="confirm" className="mt-0.5 size-4 accent-primary" />I
+          understand that my account cannot be restored.
+        </label>
+        <Button type="submit" variant="destructive" disabled={pending}>
+          {pending ? "Deleting…" : "Delete my account"}
+        </Button>
+      </form>
+    </details>
+  );
+}

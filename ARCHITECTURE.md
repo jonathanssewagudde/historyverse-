@@ -73,7 +73,8 @@ Job handlers live in `src/server/jobs` (M8); video rendering in `src/server/vide
 ## Security baseline
 
 - `server-only` guards every module that touches secrets. `NEXT_PUBLIC_*` variables are the only ones sent to the browser.
-- Response headers: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, and no `X-Powered-By`. A nonce-based CSP follows in M15, once embed and tile origins are fixed.
+- Response headers (`src/config/security-headers.ts`): a content security policy, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS on https sites, and no `X-Powered-By`. The policy allows inline scripts, because nonces cannot be combined with partial prerendering; see DEPLOYMENT.md.
+- Analytics are first-party daily totals (`src/server/analytics/counts.ts`): no cookie, no visitor identifier, no third party. Browsers that send Do Not Track or Global Privacy Control are not counted.
 - The logger redacts secret-looking keys. The public health probe exposes no configuration.
 
 ## Testing strategy

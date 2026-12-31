@@ -319,6 +319,36 @@ test("the text size control changes and remembers the reading size", async ({ pa
   await expect(page.locator("#main #article")).toHaveAttribute("data-reading-size", "lg");
 });
 
+test("search engines, the homepage and share previews get the published article", async ({
+  page,
+  request,
+}) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  expect(xml).toContain("/kingdoms/buganda</loc>");
+  expect(xml).toContain("/kingdoms</loc>");
+  expect(xml).not.toMatch(/\/(admin|profile|bookmarks|collections\/)/);
+
+  await page.goto("/kingdoms/buganda");
+  await expect(page.getByRole("article")).toBeVisible();
+  const data = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((all) => all.flatMap((s) => JSON.parse(s.textContent!)));
+  expect(data.map((d) => d["@type"])).toEqual(["Article", "BreadcrumbList"]);
+  expect(data[0].citation.length).toBeGreaterThan(3);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/kingdoms\/buganda$/,
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/media\//);
+
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: "The Complete History of the Buganda Kingdom" })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/kingdoms\/buganda$/);
+});
+
 test("the wrong section and unknown slugs are 404s", async ({ page }) => {
   expect((await page.goto("/people/buganda"))?.status()).toBe(404);
   expect((await page.goto("/kingdoms/not-a-real-kingdom"))?.status()).toBe(404);
@@ -353,6 +383,18 @@ for (const theme of ["dark", "light"] as const) {
     }
   });
 }
+
+test("pages that list the published article have no accessibility violations", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const found: string[] = [];
+  for (const path of ["/", "/kingdoms", "/explore", "/search?q=buganda", "/timeline", "/map"]) {
+    await page.goto(path);
+    await expect(page.locator("#main [aria-busy=true]")).toHaveCount(0);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    found.push(...violations.map((v) => `${path} ${v.id}: ${v.nodes[0]!.html.slice(0, 160)}`));
+  }
+  expect(found).toEqual([]);
+});
 
 test("Ask History quotes the published article and links to the section", async ({ page }) => {
   await page.goto("/ask-history");

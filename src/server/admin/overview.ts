@@ -6,7 +6,13 @@ import { checkDatabase, type DatabaseHealth } from "@/server/db/health";
 export interface StudioOverview {
   database: DatabaseHealth;
   counts: { label: string; value: number }[];
-  recentAudit: { id: string; action: string; actorEmail: string | null; createdAt: Date }[];
+  recentAudit: {
+    id: string;
+    action: string;
+    actorEmail: string | null;
+    actorId: string | null;
+    createdAt: Date;
+  }[];
 }
 
 /** Real numbers from the database; nothing here is estimated or hard-coded. */
@@ -30,7 +36,7 @@ export async function getStudioOverview(options: {
         ? db.auditLog.findMany({
             orderBy: { createdAt: "desc" },
             take: 8,
-            select: { id: true, action: true, actorEmail: true, createdAt: true },
+            select: { id: true, action: true, actorEmail: true, actorId: true, createdAt: true },
           })
         : Promise.resolve([]),
     ]);

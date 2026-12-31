@@ -56,6 +56,14 @@ export const availableRoutes: ReadonlySet<string> = new Set([
   "/bookmarks",
   "/notifications",
   "/quiz",
+  "/presidents",
+  "/monarchs",
+  "/civilizations",
+  "/events",
+  "/stories",
+  "/admin/analytics",
+  "/privacy",
+  "/about",
 ]);
 
 export function isRouteAvailable(href: string): boolean {
@@ -94,7 +102,8 @@ export const footerNav: { heading: string; items: NavItem[] }[] = [
       { title: "Monarchs", href: "/monarchs", milestone: 5 },
       { title: "Kingdoms", href: "/kingdoms", milestone: 5 },
       { title: "Civilizations", href: "/civilizations", milestone: 5 },
-      { title: "Events", href: "/events", milestone: 5 },
+      { title: "Events", href: "/events", milestone: 15 },
+      { title: "Stories", href: "/stories", milestone: 15 },
     ],
   },
   {
@@ -115,6 +124,8 @@ export const footerNav: { heading: string; items: NavItem[] }[] = [
       { title: "Documentaries", href: "/documentaries", milestone: 12 },
       { title: "Ask History", href: "/ask-history", milestone: 14 },
       { title: "Bookmarks", href: "/bookmarks", milestone: 14 },
+      { title: "About", href: "/about", milestone: 15 },
+      { title: "Privacy", href: "/privacy", milestone: 15 },
     ],
   },
 ];

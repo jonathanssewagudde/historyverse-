@@ -1,18 +1,13 @@
 import type { NextConfig } from "next";
 
-/**
- * Baseline security headers. A full Content-Security-Policy (with nonces for the theme script,
- * YouTube embeds and map tiles) is added in Milestone 15 once all third-party origins are known.
- */
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
-  },
-];
+import { securityHeaders } from "./src/config/security-headers";
+
+const headers = securityHeaders({
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  development: process.env.NODE_ENV === "development",
+  mapStyleUrl: process.env.MAP_STYLE_URL,
+  mapSources: process.env.MAP_SOURCES,
+});
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -32,7 +27,7 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/:path*", headers }];
   },
 };
 

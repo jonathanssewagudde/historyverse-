@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { DayList } from "@/components/history/day-list";
@@ -14,11 +13,13 @@ import {
 } from "@/lib/history/month-day";
 import { getDb } from "@/server/db/client";
 import { getOnThisDay } from "@/server/history/evidence";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Today in History",
   description: "Events on this day of the year, each checked against a cited source.",
-};
+  path: "/today-in-history",
+});
 
 const select =
   "h-11 rounded-full border border-input bg-background px-4 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";

@@ -19,6 +19,10 @@ const templateLabel: Record<string, string> = {
   BIOGRAPHY: "Biography",
   MONARCH: "Monarch",
   PRESIDENT: "President",
+  CIVILIZATION: "Civilization",
+  EVENT: "Event",
+  INVENTION: "Invention",
+  GENERAL: "Story",
 };
 
 const certaintyLabel: Record<string, string | null> = {
@@ -240,7 +244,7 @@ export function ArticlePage({
               Watch the HISTORYVERSE Documentary
             </h2>
             {video ?? (
-              <EmptyState icon={Film} title="No documentary yet">
+              <EmptyState icon={Film} level="h3" title="No documentary yet">
                 A documentary for this article will appear here once it has been produced, reviewed
                 and published.
               </EmptyState>

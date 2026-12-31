@@ -1,0 +1,15 @@
+# https with automatic certificates for SITE_DOMAIN. Caddy replaces any X-Forwarded-For header a
+# visitor sends with the visitor's real address, which the app's rate limits rely on.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# Studio uploads are at most 10 MB; the app allows 11 MB per request.
+	request_body {
+		max_size 12MB
+	}
+
+	# For the scheduler and the health check inside the network only.
+	respond /api/cron/* 404
+
+	reverse_proxy web:3000
+}

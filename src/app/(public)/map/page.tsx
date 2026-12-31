@@ -1,5 +1,4 @@
 import { MapPinned } from "lucide-react";
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -8,11 +7,13 @@ import { EmptyState } from "@/components/home/empty-state";
 import { getDb } from "@/server/db/client";
 import { getServerEnv } from "@/server/env";
 import { getMap } from "@/server/history/evidence";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Historical map",
   description: "Places, states and events, by year, each position checked against a cited source.",
-};
+  path: "/map",
+});
 
 export default function MapPage({ searchParams }: PageProps<"/map">) {
   return (

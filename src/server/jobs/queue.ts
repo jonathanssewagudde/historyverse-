@@ -70,3 +70,22 @@ export async function pingQueue(): Promise<{ waiting: number; active: number; fa
     failed: counts.failed ?? 0,
   };
 }
+
+/** For the health endpoint: whether Redis answers in time, without its address or an error text. */
+export async function checkQueue(timeoutMs = 2000): Promise<"up" | "down" | "not_configured"> {
+  if (!getServerEnv().env.REDIS_URL) return "not_configured";
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    await Promise.race([
+      pingQueue(),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("timed out")), timeoutMs);
+      }),
+    ]);
+    return "up";
+  } catch {
+    return "down";
+  } finally {
+    clearTimeout(timer);
+  }
+}

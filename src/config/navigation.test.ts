@@ -5,8 +5,10 @@ describe("navigation", () => {
   it("only marks implemented routes as available", () => {
     expect([...availableRoutes].sort()).toEqual([
       "/",
+      "/about",
       "/admin",
       "/admin/ai-images",
+      "/admin/analytics",
       "/admin/articles",
       "/admin/calendar",
       "/admin/categories",
@@ -32,26 +34,32 @@ describe("navigation", () => {
       "/admin/youtube",
       "/ask-history",
       "/bookmarks",
+      "/civilizations",
       "/collections",
       "/countries",
       "/documentaries",
+      "/events",
       "/explore",
       "/family-trees",
       "/kingdoms",
       "/map",
+      "/monarchs",
       "/notifications",
       "/people",
+      "/presidents",
+      "/privacy",
       "/profile",
       "/quiz",
       "/search",
       "/sign-in",
       "/sign-up",
+      "/stories",
       "/timeline",
       "/today-in-history",
     ]);
     expect(isRouteAvailable("/")).toBe(true);
     expect(isRouteAvailable("/countries")).toBe(true);
-    expect(isRouteAvailable("/presidents")).toBe(false);
+    expect(isRouteAvailable("/not-built")).toBe(false);
     expect(isRouteAvailable("/search?q=uganda")).toBe(true);
     expect(isRouteAvailable("/#search")).toBe(true);
   });

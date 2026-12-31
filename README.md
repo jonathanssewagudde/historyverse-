@@ -7,8 +7,8 @@ HISTORYVERSE is an AI-assisted historical knowledge platform made of two applica
 - **Public platform:** a sourced historical encyclopedia with articles, archival media, maps, timelines, family trees, documentaries and a grounded AI history assistant.
 - **HISTORYVERSE AI Studio** (`/admin`): a private studio for research, article editing, media licensing, documentary scripting, narration, video rendering and YouTube publishing.
 
-> **Status:** Milestones 1–13 are complete. Milestone 14 (AI Assistant and Global Features) is awaiting review. See [ROADMAP.md](./ROADMAP.md).
-> No historical content is published yet. Content arrives from Milestone 4 onward, sourced and reviewed.
+> **Status:** Milestones 1–14 are complete. Milestone 15 (Testing, Optimization, Launch), the last one, is awaiting review. See [ROADMAP.md](./ROADMAP.md).
+> No historical content is published yet: the first article (Buganda) waits for the owner's approval.
 
 ## Requirements
 
@@ -45,6 +45,7 @@ pnpm worker                  # background jobs (research, drafts); needs REDIS_U
 | `pnpm test`                                | Vitest unit and component tests                                          |
 | `pnpm test:e2e`                            | Playwright end-to-end tests, desktop and mobile (run `pnpm build` first) |
 | `pnpm check`                               | lint + typecheck + format check + unit tests                             |
+| `pnpm backup` / `pnpm restore <file>`      | Copy the database and files; restore into an empty database              |
 | `pnpm worker`                              | Background job worker (research, AI drafts)                              |
 | `pnpm job:run <job id>`                    | Run one queued job now, without a worker                                 |
 | `pnpm project:create "Topic" [--qid Q123]` | Start a Generate History Project from the command line                   |
@@ -62,16 +63,16 @@ Health probe: `GET /api/health`.
 | [API_INTEGRATIONS.md](./API_INTEGRATIONS.md) | Mandatory and optional integrations, configuration    |
 | [CONTENT_PIPELINE.md](./CONTENT_PIPELINE.md) | Generate History Project workflow and production jobs |
 | [EDITORIAL_POLICY.md](./EDITORIAL_POLICY.md) | Accuracy, sourcing, AI-labelling and licensing rules  |
-| [DEPLOYMENT.md](./DEPLOYMENT.md)             | Hosting topology and environment                      |
+| [DEPLOYMENT.md](./DEPLOYMENT.md)             | Production setup, backups, security, monitoring       |
 | [.env.example](./.env.example)               | Every configuration variable                          |
 
 ## Known limitations
 
-- Public pages: homepage, kingdoms, countries, people, timeline, map, family trees, documentaries, search, explore, Ask History, Today in History, quiz, collections, library, notifications, sign-in, sign-up and profile. The AI Studio (`/admin`) has the CMS of Milestone 7, the research engine of Milestone 8, the media and reconstruction studio of Milestone 9, documentary scripts and narration of Milestone 10, the video editor, music library and thumbnails of Milestone 11, the YouTube Studio of Milestone 12 and the Timeline Manager of Milestone 13. Navigation shows every later route as unavailable, with the milestone that delivers it.
+- Public pages: homepage, kingdoms, countries, people, monarchs, presidents, civilizations, events, stories, about, privacy, timeline, map, family trees, documentaries, search, explore, Ask History, Today in History, quiz, collections, library, notifications, sign-in, sign-up and profile. The AI Studio (`/admin`) has the CMS of Milestone 7, the research engine of Milestone 8, the media and reconstruction studio of Milestone 9, documentary scripts and narration of Milestone 10, the video editor, music library and thumbnails of Milestone 11, the YouTube Studio of Milestone 12 and the Timeline Manager of Milestone 13. Navigation shows every later route as unavailable, with the milestone that delivers it.
 - No email delivery yet, so there is no email verification or self-service password reset. Super Administrators assign roles at `/admin/users` (or with `pnpm user:role`).
 - The first article (Buganda) is a draft awaiting editorial approval; until an editor publishes it, the public sections show empty states.
-- Homepage topic cards are planned subjects (name and region only). Search covers published articles only, so it stays small until more articles are approved.
-- Scheduled publishing needs a scheduler calling `POST /api/cron/publish` with `CRON_SECRET`; without one, editors run due publications from the calendar.
+- Homepage topic cards are planned subjects (name and region only); a card links to its article once one is published. Search covers published articles only, so it stays small until more articles are approved.
+- Scheduled publishing and the deletion of old data need a scheduler calling `POST /api/cron/publish` with `CRON_SECRET`; without one, editors run due publications from the calendar.
 - The timeline, map and family trees stay empty until an editor verifies facts in the Timeline Manager (`/admin/timelines`). No historical borders are included.
 - Ask History quotes passages unless a language model is configured; a paid one also needs `ASSISTANT_DAILY_BUDGET_USD` and `AI_MONTHLY_BUDGET_USD`. The assistant, Today in History and the quiz have nothing to show until an article is published. After upgrading, run `pnpm search:reindex` once to index passages of articles published earlier.
 - Menus are available in nine languages, translated by AI and not yet checked by native speakers. Articles are in English.

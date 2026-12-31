@@ -16,14 +16,9 @@ export function IntegrationTest({ id, name }: { id: string; name: string }) {
   return (
     <form action={run} className="space-y-2">
       <input type="hidden" name="integrationId" value={id} />
-      <Button
-        type="submit"
-        size="sm"
-        variant="outline"
-        disabled={pending}
-        aria-label={`Test ${name}`}
-      >
+      <Button type="submit" size="sm" variant="outline" disabled={pending}>
         {pending ? "Testing…" : "Test connection"}
+        <span className="sr-only"> to {name}</span>
       </Button>
       <div aria-live="polite" className="text-sm">
         {state && !state.ok && <p className="text-destructive">{state.message}</p>}

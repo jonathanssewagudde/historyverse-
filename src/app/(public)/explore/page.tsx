@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import {
@@ -8,11 +7,13 @@ import {
   type RawParams,
 } from "@/components/search/search-view";
 import { cachedSearch } from "@/server/search/public";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Explore",
   description: "Browse published HISTORYVERSE articles by type, era and continent.",
-};
+  path: "/explore",
+});
 
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
   return (

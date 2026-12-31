@@ -75,6 +75,9 @@ export const SEARCH_TYPES = {
   kingdoms: { label: "Kingdoms", templates: ["KINGDOM"] },
   countries: { label: "Countries", templates: ["COUNTRY"] },
   people: { label: "People", templates: ["BIOGRAPHY", "MONARCH", "PRESIDENT"] },
+  civilizations: { label: "Civilizations", templates: ["CIVILIZATION"] },
+  events: { label: "Events", templates: ["EVENT"] },
+  stories: { label: "Stories", templates: ["INVENTION", "GENERAL"] },
 } as const;
 
 export type SearchType = keyof typeof SEARCH_TYPES;

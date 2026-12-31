@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
-
 import { SectionListing, sectionCopy } from "@/components/content/section-pages";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: sectionCopy.countries.title,
-  description: sectionCopy.countries.description,
-};
+export const metadata = pageMetadata({ ...sectionCopy.countries, path: "/countries" });
 
 export default function CountriesPage() {
   return <SectionListing section="countries" />;
