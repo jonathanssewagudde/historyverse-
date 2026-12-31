@@ -74,40 +74,50 @@ test("menus change language, say what is not translated, and remember the choice
   await expect(ask).toBeVisible();
 });
 
-test("the header fits in every language", async ({ page, isMobile }) => {
-  await page.goto("/quiz");
-  const widths = isMobile ? [320] : [1024, 1280];
-  for (const locale of ["en", "fr", "es", "ar", "pt", "sw", "de", "zh", "hi"]) {
-    await page.evaluate((l) => localStorage.setItem("hv-locale", l), locale);
-    await page.reload();
-    const sample = page.locator("header [lang]").first();
-    if (locale !== "en") await expect(sample).toHaveAttribute("lang", locale);
-    for (const width of widths) {
-      await page.setViewportSize({ width, height: 720 });
-      const problems = await page.evaluate(() => {
-        const bar = document.querySelector("header > div")!;
-        const out = document.documentElement.scrollWidth > document.documentElement.clientWidth;
-        const nav = bar.querySelector("nav")!.getBoundingClientRect();
-        const tools = bar.lastElementChild!.getBoundingClientRect();
-        const lines = [...bar.querySelectorAll("nav a")].map(
-          (a) => a.getBoundingClientRect().height,
+/** The menus must also fit in the fallback font, which readers see until the site's own arrives. */
+for (const fonts of ["web fonts", "fallback fonts"]) {
+  test(`the header fits in every language (${fonts})`, async ({ page, isMobile }) => {
+    if (fonts === "fallback fonts") await page.route(/\.woff2/, (route) => route.abort());
+    await page.goto("/quiz");
+    const widths = isMobile ? [320] : [1024, 1280, 1328];
+    for (const locale of ["en", "fr", "es", "ar", "pt", "sw", "de", "zh", "hi"]) {
+      await page.evaluate((l) => localStorage.setItem("hv-locale", l), locale);
+      await page.reload();
+      const sample = page.locator("header [lang]").first();
+      if (locale !== "en") await expect(sample).toHaveAttribute("lang", locale);
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 720 });
+        const { spare, ...problems } = await page.evaluate(async () => {
+          await document.fonts.ready;
+          const bar = document.querySelector("header > div")!;
+          const out = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+          const nav = bar.querySelector("nav")!.getBoundingClientRect();
+          const tools = bar.lastElementChild!.getBoundingClientRect();
+          const lines = [...bar.querySelectorAll("nav a")].map(
+            (a) => a.getBoundingClientRect().height,
+          );
+          return {
+            spare: nav.width > 0 ? tools.left - nav.right : Infinity,
+            out,
+            overlap: nav.width > 0 && nav.right > tools.left,
+            wrapped: lines.some((h) => h > 40),
+            clipped: tools.right > bar.getBoundingClientRect().right,
+          };
+        });
+        expect(problems, `${locale} at ${width}px`).toEqual({
+          out: false,
+          overlap: false,
+          wrapped: false,
+          clipped: false,
+        });
+        // Text is a little wider on some computers: the flex gap (16px) and some room must be left.
+        expect(spare, `${locale} at ${width}px`).toBeGreaterThanOrEqual(
+          fonts === "web fonts" ? 24 : 16,
         );
-        return {
-          out,
-          overlap: nav.width > 0 && nav.right > tools.left,
-          wrapped: lines.some((h) => h > 40),
-          clipped: tools.right > bar.getBoundingClientRect().right,
-        };
-      });
-      expect(problems, `${locale} at ${width}px`).toEqual({
-        out: false,
-        overlap: false,
-        wrapped: false,
-        clipped: false,
-      });
+      }
     }
-  }
-});
+  });
+}
 
 for (const theme of ["dark", "light"] as const) {
   test(`the new pages have no detectable accessibility violations (${theme})`, async ({ page }) => {

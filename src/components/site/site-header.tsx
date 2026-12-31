@@ -19,12 +19,12 @@ export function SiteHeader() {
           <Wordmark />
         </Link>
         <nav aria-label="Primary" className="ml-2 hidden xl:block">
-          <ul className="flex items-center gap-0.5">
+          <ul className="flex items-center min-[1328px]:gap-0.5">
             {primaryNav.map((item) => (
               <li key={item.href}>
                 <NavLink
                   item={item}
-                  className="rounded-full px-2.5 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  className="rounded-full px-2 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground min-[1328px]:px-2.5"
                 />
               </li>
             ))}

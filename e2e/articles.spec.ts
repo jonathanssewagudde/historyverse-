@@ -495,7 +495,11 @@ test("a reader saves, collects and follows; an editor's collection goes public",
   await expect(
     region("Topics you follow").getByRole("button", { name: "Follow Lake kingdoms" }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(region("Reading history")).toContainText(/(50|75|100)% read/);
+  // Leaving right after the report was sent must not lose it, but it may be saved a moment later.
+  await expect(async () => {
+    await page.reload();
+    await expect(region("Reading history")).toContainText(/(50|75|100)% read/, { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(axe.violations.map((v) => v.id)).toEqual([]);
 
