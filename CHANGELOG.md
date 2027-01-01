@@ -11,7 +11,7 @@ All notable changes to HISTORYVERSE are documented here. The format follows [Kee
 
 ### Changed
 
-- Buganda article draft, after the owner's review: one 1900 agreement instead of two, a more precise land division, Ganda tradition's own account of Kimera, "royal fleet of canoes" instead of "outrigger canoes", and a more careful wording of the rivalry with Bunyoro. Added the Uganda Martyrs (1885–1887), the 1894 protectorate and Mwanga II's 1897 war and exile, with seven new sources. The land division now follows the text of the 1900 agreement itself. It is still an unpublished draft
+- Buganda article draft, after the owner's review: one 1900 agreement instead of two, a more precise land division, Ganda tradition's own account of Kimera, "royal fleet of canoes" instead of "outrigger canoes", and a more careful wording of the rivalry with Bunyoro. Added the Uganda Martyrs (1885–1887), the 1894 protectorate and Mwanga II's 1897 war and exile, with seven new sources. The land division now follows the text of the 1900 agreement itself. It was approved by the owner on 1 January 2027
 
 ### Removed
 

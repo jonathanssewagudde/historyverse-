@@ -106,7 +106,7 @@ At the owner's request after review, the UI moved from the original editorial "m
   - Uganda's 1995 Constitution, Article 246;
   - Wikidata;
   - Wikipedia, used only for Ganda oral tradition and to corroborate a date.
-    It presents both origin accounts (Kintu in Ganda tradition; Kimera in the Library of Congress study). It is loaded as an **unreviewed AI draft awaiting the owner's editorial approval**.
+    It presents both origin accounts (Kintu in Ganda tradition; Kimera in the Library of Congress study). It was loaded as an unreviewed AI draft; the owner approved it on 1 January 2027.
 - **Tests:** 182 unit/component, 56 integration, 76 end-to-end (1 mobile-only skipped on desktop; the serial article flow runs on desktop only).
 
 ### Image review notes for the Buganda article
@@ -410,7 +410,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 
 ### Before opening to the public (owner)
 
-1. Read and approve the Buganda article, then verify its facts in the Timeline Manager. Until then the public site is mostly empty.
+1. On the live site, load the approved Buganda article with its pictures (`pnpm article:load data/articles/buganda-kingdom.json --media`, then `pnpm media:fetch --article buganda`) and publish it in the Studio. The imported Wikidata facts are still unverified: check them in the Timeline Manager.
 2. Choose a host and a domain, then follow DEPLOYMENT.md.
 3. Set `NEXT_PUBLIC_CONTACT_EMAIL` and have the privacy page reviewed.
 4. Send the backups to a second place and repeat the restore drill there.
@@ -426,7 +426,7 @@ At the owner's request after review, the UI moved from the original editorial "m
 - In this environment, Playwright must stay pinned to `@playwright/test@1.63.0` to match the pre-installed Chromium.
 - Local services: start PostgreSQL with `service postgresql start` if the container restarted; the dev database is `historyverse`, the test database `historyverse_test`.
 - Network: Wikidata, Wikipedia and Commons are reachable, but Commons often answers HTTP 429 (throttling); scripts wait for its Retry-After. Node `fetch` needs `NODE_USE_ENV_PROXY=1` to use the environment's proxy. `ui.shadcn.com` was blocked.
-- The Buganda article draft (`data/articles/buganda-kingdom.json`) still awaits the owner's editorial approval. The owner reviewed it and had seven corrections made; they kept the current title. Three pictures are attached and wait for approval in the Media Library. Still open: a scholarly history of Buganda, because one book carries most of the article. It has never been published in the development database.
+- The owner approved the Buganda article (`data/articles/buganda-kingdom.json`, with three pictures) on 1 January 2027. It is published in the development database, recorded under a local entry without a password (`owner-approval-record`). A new database starts from the file as a draft again. Still open: a scholarly history of Buganda, because one book carries most of the article.
 - Rendering: `apt-get install ffmpeg fonts-dejavu-core` on the worker and web server (`FFMPEG_PATH`, `FFPROBE_PATH`, `VIDEO_FONT_PATH`).
 - Narration engines: `apt-get install espeak-ng` (free). Piper: `pip install piper-tts` plus a voice model (`.onnx` and `.onnx.json`) from huggingface.co/rhasspy/piper-voices, then set `PIPER_PATH` and `PIPER_MODEL`. Check the voice's model card before publishing.
 - YouTube tests use a local stand-in on port 3190 (`YOUTUBE_TEST_ORIGIN`), started by the e2e global setup.
